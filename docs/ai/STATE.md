@@ -89,7 +89,7 @@ Earlier objective: OpenResponses 3.0 is submitted with everything through Novemb
 - The Notion token in test.env was printed into a session log on 2026-09-24; Gunnar should rotate it.
 
 ## Exact Next Action
-Gunnar tries TestFlight 3.2 (59) on the iPhone and 3.2 (61) on the Mac: chat, attachments, Settings, voice, and Settings > Tools > Search > Web page previews off. On his word: `cd scripts/asc && zsh -ic 'python3 release.py submit --go'` and the same with `--mac`. After approval: the release train steps (bump MARKETING_VERSION once both are live).
+The app has no TestFlight group (both builds are READY_FOR_BETA_TESTING but no tester can install them), so Gunnar either adds an internal group in App Store Connect or a Debug build goes on with `scripts/ship_device.sh`. Then he tries 3.2 on the iPhone and Mac: chat, attachments, Settings, voice, and Settings > Tools > Search > Web page previews off. On his word: `cd scripts/asc && zsh -ic 'python3 release.py submit --go'` and the same with `--mac`. After approval: the release train steps (bump MARKETING_VERSION once both are live).
 
 Earlier next actions:
 Issue #78 is closed. Nothing waits on it; the switch ships with 3.2 (see the open 3.2 items below).
