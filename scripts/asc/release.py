@@ -2,20 +2,24 @@
   status          run, builds, attached build, version state, open submissions, purchases
   wait RUN        poll until Xcode Cloud run RUN finished and its build is VALID (or failed); prints changes only
   attach --go     attach the newest VALID build of MARKETING
+  Add --mac to status, attach or submit for the macOS version (default: iOS).
   submit --go     create or reuse a review submission, add the version, submit
 """
 import sys, time
 sys.path.insert(0, sys.path[0])
 from asc import call
-APP, VERSION, PRODUCT = "6757338355", "bfbf1a42-5601-488d-af52-f8c575914e78", "02676c39-e39d-49e8-af7f-412bc7c32473"
-MARKETING = "3.2"  # iOS 3.1 was 1e4281fc-a6c5-4870-a02b-bd98bc82667e, 3.0 was 4d37e25a-abb9-4a0c-a98b-b26853b58bc0; macOS 3.2 is 5cbaabc0-7df0-4fbc-ad13-c083036df393
+MAC = "--mac" in sys.argv
+PLATFORM = "MAC_OS" if MAC else "IOS"
+APP, PRODUCT = "6757338355", "02676c39-e39d-49e8-af7f-412bc7c32473"
+VERSION = "5cbaabc0-7df0-4fbc-ad13-c083036df393" if MAC else "bfbf1a42-5601-488d-af52-f8c575914e78"
+MARKETING = "3.2"  # iOS 3.1 was 1e4281fc-a6c5-4870-a02b-bd98bc82667e, 3.0 was 4d37e25a-abb9-4a0c-a98b-b26853b58bc0
 # A first In-App Purchase goes to App Review with the app version: its draft version is a second item in the same review
 # submission (App Store Connect API 4.4.1 "Working with In-App Purchase versions", read 2026-11-22).
 IAP_VERSIONS = []  # OpenResponses Pro (In-App Purchase 6838132013, version b572ee50) was approved with 3.1; list a new draft version here only if one is made
 OPEN = {"READY_FOR_REVIEW", "WAITING_FOR_REVIEW", "IN_REVIEW", "UNRESOLVED_ISSUES"}
 
 def builds():
-    return call("GET", f"/v1/builds?filter[app]={APP}&filter[preReleaseVersion.version]={MARKETING}&sort=-uploadedDate&limit=4")["data"]
+    return call("GET", f"/v1/builds?filter[app]={APP}&filter[preReleaseVersion.version]={MARKETING}&filter[preReleaseVersion.platform]={PLATFORM}&sort=-uploadedDate&limit=4")["data"]
 
 def run_state(number):
     for r in call("GET", f"/v1/ciProducts/{PRODUCT}/buildRuns?sort=-number&limit=4")["data"]:
@@ -30,7 +34,7 @@ if cmd == "status":
     v = call("GET", f"/v1/appStoreVersions/{VERSION}")["data"]["attributes"]
     att = call("GET", f"/v1/appStoreVersions/{VERSION}/build").get("data")
     print(f"version {v['versionString']} {v['appStoreState']} release={v['releaseType']} attached={att['attributes']['version'] if att else None}")
-    for s in call("GET", f"/v1/apps/{APP}/reviewSubmissions?filter[platform]=IOS&limit=5")["data"]:
+    for s in call("GET", f"/v1/apps/{APP}/reviewSubmissions?filter[platform]={PLATFORM}&limit=5")["data"]:
         print("submission", s["id"], s["attributes"].get("state"), s["attributes"].get("submittedDate"))
     for p in call("GET", f"/v1/apps/{APP}/inAppPurchasesV2?limit=20")["data"]:
         print("purchase", p["attributes"].get("productId"), p["attributes"].get("state"))
@@ -46,7 +50,7 @@ elif cmd == "wait":
             break
         time.sleep(60)
 elif cmd == "attach":
-    valid = call("GET", f"/v1/builds?filter[app]={APP}&filter[preReleaseVersion.version]={MARKETING}&filter[processingState]=VALID&sort=-uploadedDate&limit=1")["data"]
+    valid = call("GET", f"/v1/builds?filter[app]={APP}&filter[preReleaseVersion.version]={MARKETING}&filter[preReleaseVersion.platform]={PLATFORM}&filter[processingState]=VALID&sort=-uploadedDate&limit=1")["data"]
     newest = valid[0]; print(f"newest valid {MARKETING} build:", newest["attributes"]["version"])
     if not go: sys.exit("dry run; add --go")
     call("PATCH", f"/v1/appStoreVersions/{VERSION}/relationships/build", {"data": {"type": "builds", "id": newest["id"]}})
@@ -60,14 +64,14 @@ elif cmd == "submit":
         print("purchase", p["attributes"].get("productId"), p["attributes"].get("state"))
     for iv in IAP_VERSIONS:
         print("purchase version", iv, call("GET", f"/v1/inAppPurchaseVersions/{iv}")["data"]["attributes"].get("state"))
-    subs = call("GET", f"/v1/apps/{APP}/reviewSubmissions?filter[platform]=IOS&limit=10")["data"]
+    subs = call("GET", f"/v1/apps/{APP}/reviewSubmissions?filter[platform]={PLATFORM}&limit=10")["data"]
     open_subs = [s for s in subs if s["attributes"].get("state") in OPEN]
     if v["appStoreState"] not in ("PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED"):
         sys.exit(f"version is {v['appStoreState']}; nothing to submit")
     print("plan:", ("reuse " + open_subs[0]["id"]) if open_subs else "create a submission", "add the version, submit")
     if not go: sys.exit("dry run; add --go")
     sub_id = open_subs[0]["id"] if open_subs else call("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions",
-        "attributes": {"platform": "IOS"}, "relationships": {"app": {"data": {"type": "apps", "id": APP}}}}})["data"]["id"]
+        "attributes": {"platform": PLATFORM}, "relationships": {"app": {"data": {"type": "apps", "id": APP}}}}})["data"]["id"]
     items = call("GET", f"/v1/reviewSubmissions/{sub_id}/items")["data"]
     if not any((i["relationships"].get("appStoreVersion", {}).get("data") or {}).get("id") == VERSION for i in items):
         call("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {

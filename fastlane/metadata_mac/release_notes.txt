@@ -1,0 +1,9 @@
+Web page previews can be turned off.
+
+When an answer links to a web page, the app loads that page under the answer, and there wasn't a switch to hide it.  Now there is, in Settings → Tools → Search → Web page previews.  With it off, the links stay in the text and the pages aren't loaded.  It's on by default, so nothing changes unless you turn it off.
+
+The Response Includes switches in Request Options only choose what the API sends back with each answer, so the note under them now tells you where the previews switch is.
+
+Take Photo is gone from the attachment menu on the Mac.  It only opened a "Camera not available" message.
+
+Thanks to the person who reported this on GitHub.
