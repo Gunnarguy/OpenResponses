@@ -23,11 +23,13 @@ struct ModelConfigurationView: View {
     let openAIService: any OpenAIServiceProtocol
     let onSave: () -> Void
     var part: Part = .model
+    @AppStorage(ModelLock.storageKey) private var askBeforeSwitchingModels = ModelLock.defaultValue
 
     var body: some View {
         switch part {
         case .model:
             modelSelectionSection
+            modelLockSection
             modelParametersSection
         case .instructions:
             instructionsSections
@@ -59,6 +61,14 @@ struct ModelConfigurationView: View {
             Text("Model")
         } footer: {
             Text("Every chat request uses this model. Some tools and options below depend on it.")
+        }
+    }
+
+    private var modelLockSection: some View {
+        Section {
+            Toggle("Ask Before Switching Models", isOn: $askBeforeSwitchingModels)
+        } footer: {
+            Text("When OpenAI retires a model, the app moves your preset to its replacement on its own. With this on, the model stays, and your next message waits in the box until you choose: switch to the replacement, with every setting it changes listed, or keep using the old model while OpenAI still serves it.")
         }
     }
 

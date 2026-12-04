@@ -41,6 +41,9 @@ class ChatViewModel: ObservableObject {
     }
     /// When non-nil, the user must approve first-send OpenAI data sharing before a live request is sent.
     @Published var pendingAIDataSharingConsent: AIDataSharingConsentRequest?
+    /// A send held by Ask Before Switching Models until the user approves the retiring model's replacement
+    /// (ChatViewModel+ModelLock.swift).
+    @Published var pendingModelSwitch: ModelSwitchRequest?
     /// A `run_python` call waiting for the user to approve or decline it (ChatViewModel+LocalPython.swift).
     @Published var pendingPythonRun: PythonRunRequest?
     var pythonRunDecision: CheckedContinuation<Bool, Never>?
@@ -419,6 +422,8 @@ class ChatViewModel: ObservableObject {
         store.recordShutdowns(Dictionary(models.compactMap { model in model.shutdownDate.map { (model.id, $0) } },
                                          uniquingKeysWith: { first, _ in first }))
         let ids = models.map(\.id)
+        // Ask Before Switching Models offers to keep a retiring model only while OpenAI still lists it.
+        UserDefaults.standard.set(ids, forKey: ModelLock.listedModelsKey)
         let unknown = CurrentModelCatalog.currentAccountModels(ids).filter { CurrentModelCatalog.entry(for: $0) == nil }
         if await store.learnSettings(for: unknown) { objectWillChange.send() }
         let current = CurrentModelCatalog.currentAccountModels(ids)
@@ -430,7 +435,8 @@ class ChatViewModel: ObservableObject {
     }
 
     private func moveActivePromptOffRetiredModel() {
-        guard CurrentModelCatalog.isRetired(activePrompt.openAIModel) else { return }
+        // With Ask Before Switching Models on, the model stays until the user approves the switch at send.
+        guard !ModelLock.isEnabled, CurrentModelCatalog.isRetired(activePrompt.openAIModel) else { return }
         // replaceActivePrompt moves the model and fits the reasoning settings to the replacement.
         _ = replaceActivePrompt(with: activePrompt)
         saveActivePrompt()
@@ -1217,6 +1223,11 @@ class ChatViewModel: ObservableObject {
         }
 
         if handleComputerActivationShortcut(trimmed) {
+            return
+        }
+
+        // Ask Before Switching Models: hold the draft before anything checks the request against the old model.
+        if !exploreModeEnabled, holdSendForModelSwitchIfNeeded(text: trimmed, bypassMCPGate: bypassMCPGate) {
             return
         }
 
@@ -3490,7 +3501,7 @@ class ChatViewModel: ObservableObject {
 
     /// Ensures reasoning-related toggles line up with the currently selected model.
     @discardableResult
-    private func enforceReasoningDefaults(for prompt: inout Prompt, previousModelId: String?) -> Bool {
+    func enforceReasoningDefaults(for prompt: inout Prompt, previousModelId: String?) -> Bool {
         let compatibilityService = ModelCompatibilityService.shared
         let supportsReasoning = compatibilityService
             .getCapabilities(for: prompt.openAIModel)?
@@ -3541,8 +3552,10 @@ class ChatViewModel: ObservableObject {
     /// Normalizes prompt fields that have stricter Responses API contracts or legacy migrations.
     /// A preset saved with a model OpenAI has shut down or scheduled for shutdown moves to its documented replacement.
     /// Runs before any capability check so computer use and reasoning settings are judged against the new model.
+    /// With Ask Before Switching Models on, it moves only when `approved` (ChatViewModel+ModelLock.swift).
     @discardableResult
-    private func migrateRetiredModel(in prompt: inout Prompt) -> Bool {
+    func migrateRetiredModel(in prompt: inout Prompt, approved: Bool = false) -> Bool {
+        guard approved || !ModelLock.isEnabled else { return false }
         guard CurrentModelCatalog.isRetired(prompt.openAIModel) else { return false }
         let replacement = CurrentModelCatalog.replacement(for: prompt.openAIModel)
         AppLogger.log("Moving retired model \(prompt.openAIModel) to \(replacement)", category: .openAI, level: .info)
@@ -3554,7 +3567,7 @@ class ChatViewModel: ObservableObject {
     }
 
     @discardableResult
-    private func enforceResponsesAPIConstraints(for prompt: inout Prompt) -> Bool {
+    func enforceResponsesAPIConstraints(for prompt: inout Prompt) -> Bool {
         var didChange = false
 
         if migrateRetiredModel(in: &prompt) { didChange = true }
@@ -3620,7 +3633,10 @@ class ChatViewModel: ObservableObject {
                 isStreaming: prompt.enableStreaming
             )
 
-            if prompt.enableComputerUse && !supportsComputerUse {
+            // A retiring model kept by Ask Before Switching Models has no capabilities until the user keeps it, so
+            // its browser setting waits for that choice instead of being turned off here.
+            let heldByModelLock = ModelLock.isEnabled && CurrentModelCatalog.isRetired(prompt.openAIModel)
+            if prompt.enableComputerUse && !supportsComputerUse && !heldByModelLock {
                 AppLogger.log(
                     "[Settings] Disabling computer use – model \(prompt.openAIModel) does not support the computer tool",
                     category: .ui,

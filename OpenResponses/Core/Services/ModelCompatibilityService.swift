@@ -494,7 +494,14 @@ class ModelCompatibilityService {
     /// - Parameter modelId: The model identifier.
     /// - Returns: The model capabilities, or nil if the model is not supported.
     public func getCapabilities(for modelId: String) -> ModelCapabilities? {
-        guard !CurrentModelCatalog.isRetired(modelId) else { return nil }
+        // A retired model has none, so the app moves off it, except one the user chose to keep with Ask Before
+        // Switching Models while OpenAI still serves it: its request is then built as it was before retirement.
+        guard !CurrentModelCatalog.isRetired(modelId) || ModelLock.isKeeping(modelId) else { return nil }
+        return capabilitiesIgnoringRetirement(for: modelId)
+    }
+
+    /// The capabilities the app knows for a model whether or not it is retired; nil for one it has no settings for.
+    func capabilitiesIgnoringRetirement(for modelId: String) -> ModelCapabilities? {
         if CurrentModelCatalog.isModern(modelId) {
             return ModelCapabilities(
                 streaming: true,

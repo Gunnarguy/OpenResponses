@@ -625,6 +625,7 @@ struct SettingsSearchIndex {
         Entry(title: "Answer Length (Verbosity)", location: "Model & Reasoning", page: .model, keywords: "verbosity short long concise"),
         Entry(title: "Temperature and Top P", location: "Model & Reasoning", page: .model, keywords: "creativity random sampling"),
         Entry(title: "Pro Reasoning Mode", location: "Model & Reasoning", page: .model, keywords: "pro compute harder"),
+        Entry(title: "Ask Before Switching Models", location: "Model & Reasoning", page: .model, keywords: "lock model retired replacement deprecated pin snapshot approve confirm switch"),
         Entry(title: "Reuse Earlier Reasoning", location: "Model & Reasoning", page: .model, keywords: "reasoning context turns"),
         Entry(title: "System Instructions", location: "Instructions", page: .instructions, keywords: "prompt persona personality behavior"),
         Entry(title: "Developer Instructions", location: "Instructions", page: .instructions, keywords: "rules developer"),

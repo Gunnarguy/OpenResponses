@@ -2,6 +2,12 @@
 
 This changelog records implemented application behavior. Version 2.6 includes committed development after the last 2.5 source state and the September working-tree additions. Release dates below are documentation/verification dates, not inferred App Store publication dates.
 
+## 3.3 — in development
+
+**Marketing version:** still 3.2 in the four `MARKETING_VERSION` lines; 3.2 went live on iPhone, iPad (build 59) and Mac (build 61), read READY_FOR_SALE on 2026-12-03, and the bump waits for the 3.2 close-out.
+
+- **Ask Before Switching Models** (Settings > Model & Reasoning, off by default). A preset naming a model OpenAI is retiring moved to the replacement on its own, with nothing on screen, and the next message went there. With the setting on, the model stays selected and the chat bar marks it; a send waits with the draft still in the box, and an alert names the old model, the replacement and every other setting the switch changes (pro reasoning, reasoning effort and summary, the browser tool, service tier), with Switch and Send, Switch Only, and Cancel. An approved switch adds "Switched from X to Y" to the chat. **Keep Using** is offered while OpenAI still serves the old model (it is in the account's last GET /models list and any `shutdown_date` there is ahead; OpenAI's deprecations page: a deprecated model can still be used "until its shutdown date"), and only when the app knows that model's settings, so its request goes out with its tools and reasoning as before rather than stripped. A kept model is not asked about again until OpenAI stops listing it or its shutdown date passes; the chat notes "Kept X until OpenAI shuts it down on DATE". A model on a retired list could be moved up to the six months' notice OpenAI gives before shutdown; keeping covers that time. Stored app-wide in UserDefaults (`askBeforeSwitchingModels`), not in the preset, so saved presets decode unchanged (`ChatViewModel+ModelLock.swift`, `ModelCompatibilityService.getCapabilities`; 14 tests in `ChatViewModelLifecycleTests`). Asked for by a user by email on 2026-12-03.
+
 ## 3.2 — in development
 
 **Marketing version:** 3.2 in all four `MARKETING_VERSION` lines, moved on 2026-11-23 after macOS 3.1 went live; 3.2 created for iOS and macOS in App Store Connect the same day.

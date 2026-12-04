@@ -6,6 +6,12 @@ struct ChatStatusBar: View {
     @EnvironmentObject private var viewModel: ChatViewModel
     @State private var showingRequestInspector = false
     @State private var showingSettings = false
+    @AppStorage(ModelLock.storageKey) private var askBeforeSwitchingModels = ModelLock.defaultValue
+
+    /// Ask Before Switching Models kept a model OpenAI is retiring; the next send asks before it switches.
+    private var modelIsRetiring: Bool {
+        askBeforeSwitchingModels && CurrentModelCatalog.isRetired(viewModel.activePrompt.openAIModel)
+    }
     
     var body: some View {
         HStack(spacing: 12) {
@@ -121,6 +127,11 @@ struct ChatStatusBar: View {
             }
         } label: {
             HStack(spacing: 4) {
+                if modelIsRetiring {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(Color.orange)
+                }
                 Text(viewModel.activePrompt.openAIModel)
                     .fontWeight(.medium)
                     .foregroundStyle(Color.primary) // not `.primary`, which resolves inside the badge's model color
@@ -140,6 +151,7 @@ struct ChatStatusBar: View {
         #endif
         .accessibilityLabel("Model")
         .accessibilityValue(CurrentModelCatalog.spokenName(for: viewModel.activePrompt.openAIModel))
+        .accessibilityHint(modelIsRetiring ? "OpenAI is retiring this model. Your next message asks before switching." : "")
     }
     
     private var modelColor: Color {

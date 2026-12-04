@@ -131,6 +131,11 @@ nonisolated final class ModelCatalogStore: @unchecked Sendable {
         defaults.set(dates, forKey: shutdownsKey)
     }
 
+    /// The shutdown date the account's model list gives the model, or nil when it gives none.
+    func shutdownDate(for id: String) -> Date? {
+        state.withLock { $0.shutdowns[id] }
+    }
+
     /// True when the account's model list gives the model a shutdown date within `shutdownWindow`, or a past one.
     func isShuttingDown(_ id: String, now: Date = Date()) -> Bool {
         guard let date = state.withLock({ $0.shutdowns[id] }) else { return false }

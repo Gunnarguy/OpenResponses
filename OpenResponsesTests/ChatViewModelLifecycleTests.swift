@@ -9,6 +9,9 @@ final class ChatViewModelLifecycleTests: XCTestCase {
     override func setUp() {
         super.setUp()
         UserDefaults.standard.removeObject(forKey: "activePrompt")
+        UserDefaults.standard.removeObject(forKey: ModelLock.storageKey)
+        UserDefaults.standard.removeObject(forKey: ModelLock.keptModelsKey)
+        UserDefaults.standard.removeObject(forKey: ModelLock.listedModelsKey)
         UserDefaults.standard.set(AppFeatureFlags.aiDataSharingConsentVersion, forKey: AppFeatureFlags.aiDataSharingConsentVersionKey)
         _ = KeychainService.shared.save(value: "test-key", forKey: "openAIKey")
     }
@@ -21,6 +24,11 @@ final class ChatViewModelLifecycleTests: XCTestCase {
         _ = KeychainService.shared.delete(forKey: "openAIKey")
         UserDefaults.standard.removeObject(forKey: "activePrompt")
         UserDefaults.standard.removeObject(forKey: AppFeatureFlags.aiDataSharingConsentVersionKey)
+        UserDefaults.standard.removeObject(forKey: ModelLock.storageKey)
+        UserDefaults.standard.removeObject(forKey: ModelLock.keptModelsKey)
+        UserDefaults.standard.removeObject(forKey: ModelLock.listedModelsKey)
+        ModelCatalogStore.shared.recordShutdowns([:])
+        UserDefaults.standard.removeObject(forKey: "accountModelShutdowns")
         super.tearDown()
     }
 
@@ -632,11 +640,247 @@ final class ChatViewModelLifecycleTests: XCTestCase {
     }
 }
 
+// MARK: - Ask Before Switching Models
+
+/// A retiring model stays until the user approves the switch, and a send waits for it (ChatViewModel+ModelLock.swift).
+extension ChatViewModelLifecycleTests {
+    func testOffByDefaultSoARetiringModelStillMovesOnItsOwn() {
+        XCTAssertFalse(ModelLock.isEnabled)
+        let viewModel = makeViewModel(api: MockOpenAIService())
+        var prompt = viewModel.activePrompt
+        prompt.openAIModel = "gpt-5"
+        viewModel.replaceActivePrompt(with: prompt)
+        XCTAssertEqual(viewModel.activePrompt.openAIModel, "gpt-6.1-sol", "3.2 behaviour is unchanged with the setting off")
+    }
+
+    func testOnKeepsTheRetiringModelWhenSettingsChange() {
+        UserDefaults.standard.set(true, forKey: ModelLock.storageKey)
+        let viewModel = makeViewModel(api: MockOpenAIService())
+        var prompt = viewModel.activePrompt
+        prompt.openAIModel = "gpt-5"
+        viewModel.replaceActivePrompt(with: prompt)
+        viewModel.saveActivePrompt()
+        XCTAssertEqual(viewModel.activePrompt.openAIModel, "gpt-5")
+    }
+
+    func testOnHoldsTheSendAndCallsNothing() async {
+        UserDefaults.standard.set(true, forKey: ModelLock.storageKey)
+        let api = MockOpenAIService()
+        api.sendChatResponse = makeTextResponse(id: "resp_held", text: "Should not send yet.")
+        let viewModel = makeViewModel(api: api)
+        setModel("gpt-5-pro", on: viewModel)
+        let messagesBefore = viewModel.messages.count
+
+        viewModel.sendUserMessage("Keep this unsent.")
+
+        let request = try? XCTUnwrap(viewModel.pendingModelSwitch)
+        XCTAssertEqual(request?.text, "Keep this unsent.")
+        XCTAssertEqual(request?.fromModel, "gpt-5-pro")
+        XCTAssertEqual(request?.toModel, "gpt-6.1-sol")
+        XCTAssertTrue(request?.otherChanges.contains("pro reasoning turns on") == true, "the alert names the pro switch")
+        XCTAssertTrue(api.chatRequests.isEmpty)
+        XCTAssertEqual(viewModel.messages.count, messagesBefore, "nothing is added to the chat")
+        XCTAssertEqual(viewModel.activePrompt.openAIModel, "gpt-5-pro")
+    }
+
+    func testCancelKeepsTheModelAndSendsNothing() {
+        UserDefaults.standard.set(true, forKey: ModelLock.storageKey)
+        let api = MockOpenAIService()
+        let viewModel = makeViewModel(api: api)
+        setModel("gpt-5", on: viewModel)
+
+        viewModel.sendUserMessage("Not yet.")
+        viewModel.declineModelSwitch()
+
+        XCTAssertNil(viewModel.pendingModelSwitch)
+        XCTAssertEqual(viewModel.activePrompt.openAIModel, "gpt-5")
+        XCTAssertTrue(api.chatRequests.isEmpty)
+    }
+
+    func testSwitchOnlyMovesTheModelWithoutSending() {
+        UserDefaults.standard.set(true, forKey: ModelLock.storageKey)
+        let api = MockOpenAIService()
+        let viewModel = makeViewModel(api: api)
+        setModel("gpt-5-pro", on: viewModel)
+
+        viewModel.sendUserMessage("Review first.")
+        viewModel.approveModelSwitch(send: false)
+
+        XCTAssertNil(viewModel.pendingModelSwitch)
+        XCTAssertEqual(viewModel.activePrompt.openAIModel, "gpt-6.1-sol")
+        XCTAssertEqual(viewModel.activePrompt.currentOptions.reasoningMode, "pro")
+        XCTAssertTrue(api.chatRequests.isEmpty)
+        XCTAssertEqual(viewModel.messages.last?.text, "Switched from gpt-5-pro to gpt-6.1-sol.")
+    }
+
+    func testSwitchAndSendSendsTheHeldMessageToTheReplacement() async {
+        UserDefaults.standard.set(true, forKey: ModelLock.storageKey)
+        let api = MockOpenAIService()
+        api.sendChatResponse = makeTextResponse(id: "resp_switched", text: "Answered by the replacement.")
+        let viewModel = makeViewModel(api: api)
+        setModel("gpt-5", on: viewModel)
+
+        viewModel.sendUserMessage("Send after approval.")
+        viewModel.approveModelSwitch(send: true)
+
+        // GPT-6 models go through the turn runner, not this file's mock, so the send shows as the user message the
+        // live path appends before it routes the request.
+        XCTAssertNil(viewModel.pendingModelSwitch)
+        XCTAssertEqual(viewModel.activePrompt.openAIModel, "gpt-6.1-sol")
+        XCTAssertTrue(viewModel.messages.contains { $0.role == .user && $0.text == "Send after approval." })
+        XCTAssertTrue(viewModel.messages.contains { $0.text == "Switched from gpt-5 to gpt-6.1-sol." })
+        viewModel.cancelStreaming()
+    }
+
+    func testACurrentModelSendsWithoutAsking() async {
+        UserDefaults.standard.set(true, forKey: ModelLock.storageKey)
+        let api = MockOpenAIService()
+        api.sendChatResponse = makeTextResponse(id: "resp_current", text: "Current model.")
+        let viewModel = makeViewModel(api: api)
+        setModel("gpt-6.1-sol", on: viewModel)
+
+        viewModel.sendUserMessage("Hello.")
+
+        XCTAssertNil(viewModel.pendingModelSwitch)
+        XCTAssertTrue(viewModel.messages.contains { $0.role == .user && $0.text == "Hello." }, "sent without asking")
+        viewModel.cancelStreaming()
+    }
+
+    func testAShutdownDateInTheModelListDoesNotMoveALockedPreset() async {
+        UserDefaults.standard.set(true, forKey: ModelLock.storageKey)
+        defer {
+            ModelCatalogStore.shared.recordShutdowns([:])
+            UserDefaults.standard.removeObject(forKey: "accountModelShutdowns")
+            UserDefaults.standard.removeObject(forKey: "accountModels")
+        }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "UTC")
+        formatter.dateFormat = "yyyy-MM-dd"
+        let api = MockOpenAIService()
+        api.listedModels = [OpenAIModel(id: "gpt-5.6-terra", object: "model", created: 0, ownedBy: "openai",
+                                        shutdownDate: formatter.string(from: Date().addingTimeInterval(10 * 86_400)))]
+        let viewModel = makeViewModel(api: api)
+        setModel("gpt-5.6-terra", on: viewModel)
+
+        await viewModel.refreshAccountModels()
+
+        XCTAssertTrue(CurrentModelCatalog.isRetired("gpt-5.6-terra"))
+        XCTAssertEqual(viewModel.activePrompt.openAIModel, "gpt-5.6-terra")
+    }
+
+    func testKeepUsingIsOfferedWhileOpenAIStillServesTheModel() {
+        UserDefaults.standard.set(true, forKey: ModelLock.storageKey)
+        listAndShutDown("gpt-5.6-terra", inDays: 10)
+        let viewModel = makeViewModel(api: MockOpenAIService())
+        setModel("gpt-5.6-terra", on: viewModel)
+
+        viewModel.sendUserMessage("Keep it.")
+
+        XCTAssertEqual(viewModel.pendingModelSwitch?.canKeep, true)
+        XCTAssertNotNil(viewModel.pendingModelSwitch?.shutdownDate)
+        XCTAssertTrue(viewModel.pendingModelSwitch?.message.contains("It still answers until then.") == true)
+        XCTAssertNil(ModelCompatibilityService.shared.getCapabilities(for: "gpt-5.6-terra"), "no settings until kept")
+
+        viewModel.keepRetiringModel()
+
+        XCTAssertNil(viewModel.pendingModelSwitch)
+        XCTAssertEqual(viewModel.activePrompt.openAIModel, "gpt-5.6-terra")
+        XCTAssertNotNil(ModelCompatibilityService.shared.getCapabilities(for: "gpt-5.6-terra"), "the request is built as before retirement")
+        XCTAssertTrue(viewModel.messages.contains { $0.role == .user && $0.text == "Keep it." })
+        XCTAssertTrue(viewModel.messages.contains { $0.text?.hasPrefix("Kept gpt-5.6-terra until OpenAI shuts it down on ") == true })
+        viewModel.cancelStreaming()
+
+        viewModel.sendUserMessage("And again.")
+        XCTAssertNil(viewModel.pendingModelSwitch, "a kept model is not asked about again")
+        viewModel.cancelStreaming()
+    }
+
+    func testKeepUsingIsNotOfferedWhenOpenAINoLongerListsTheModel() {
+        UserDefaults.standard.set(true, forKey: ModelLock.storageKey)
+        listAndShutDown("gpt-5.6-terra", inDays: 10, listed: false)
+        let viewModel = makeViewModel(api: MockOpenAIService())
+        setModel("gpt-5.6-terra", on: viewModel)
+
+        viewModel.sendUserMessage("Hello.")
+
+        XCTAssertEqual(viewModel.pendingModelSwitch?.canKeep, false)
+        XCTAssertEqual(viewModel.pendingModelSwitch?.stillServed, false)
+        XCTAssertTrue(viewModel.pendingModelSwitch?.message.contains("no longer lists gpt-5.6-terra") == true)
+    }
+
+    func testKeepUsingIsNotOfferedAfterTheShutdownDate() {
+        UserDefaults.standard.set(true, forKey: ModelLock.storageKey)
+        listAndShutDown("gpt-5.6-terra", inDays: -1)
+        let viewModel = makeViewModel(api: MockOpenAIService())
+        setModel("gpt-5.6-terra", on: viewModel)
+
+        viewModel.sendUserMessage("Hello.")
+
+        XCTAssertEqual(viewModel.pendingModelSwitch?.canKeep, false)
+    }
+
+    func testKeepUsingIsNotOfferedWithoutTheModelsSettings() {
+        UserDefaults.standard.set(true, forKey: ModelLock.storageKey)
+        UserDefaults.standard.set(["gpt-5"], forKey: ModelLock.listedModelsKey)
+        let viewModel = makeViewModel(api: MockOpenAIService())
+        setModel("gpt-5", on: viewModel)
+
+        viewModel.sendUserMessage("Hello.")
+
+        XCTAssertEqual(viewModel.pendingModelSwitch?.stillServed, true)
+        XCTAssertEqual(viewModel.pendingModelSwitch?.canKeep, false, "a request without its tools and reasoning is not offered")
+        XCTAssertTrue(viewModel.pendingModelSwitch?.message.contains("doesn't have gpt-5's settings") == true)
+    }
+
+    func testAKeptModelIsAskedAboutAgainOnceItsShutdownDatePasses() {
+        UserDefaults.standard.set(true, forKey: ModelLock.storageKey)
+        listAndShutDown("gpt-5.6-terra", inDays: 10)
+        ModelLock.keep("gpt-5.6-terra")
+        XCTAssertTrue(ModelLock.isKeeping("gpt-5.6-terra"))
+
+        listAndShutDown("gpt-5.6-terra", inDays: -1)
+        let viewModel = makeViewModel(api: MockOpenAIService())
+        setModel("gpt-5.6-terra", on: viewModel)
+        viewModel.sendUserMessage("Hello.")
+
+        XCTAssertFalse(ModelLock.isKeeping("gpt-5.6-terra"))
+        XCTAssertEqual(viewModel.pendingModelSwitch?.canKeep, false)
+    }
+
+    func testKeepingDoesNothingWithTheLockOff() {
+        listAndShutDown("gpt-5.6-terra", inDays: 10)
+        ModelLock.keep("gpt-5.6-terra")
+        XCTAssertFalse(ModelLock.isKeeping("gpt-5.6-terra"))
+        XCTAssertNil(ModelCompatibilityService.shared.getCapabilities(for: "gpt-5.6-terra"))
+    }
+
+    /// Lists the model on the account (or not) and gives it a shutdown date this many days from now.
+    private func listAndShutDown(_ model: String, inDays days: Double, listed: Bool = true) {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "UTC")
+        formatter.dateFormat = "yyyy-MM-dd"
+        ModelCatalogStore.shared.recordShutdowns([model: formatter.string(from: Date().addingTimeInterval(days * 86_400))])
+        UserDefaults.standard.set(listed ? [model] : [], forKey: ModelLock.listedModelsKey)
+    }
+
+    /// Sets the model directly, as a preset saved before the model was retired would hold it.
+    private func setModel(_ model: String, on viewModel: ChatViewModel) {
+        viewModel.activePrompt.openAIModel = model
+        viewModel.activePrompt.enableStreaming = false
+        viewModel.activePrompt.storeResponses = false
+        viewModel.applyDraftStorePreference(false)
+    }
+}
+
+
 private final class MockOpenAIService: OpenAIServiceProtocol {
     struct ChatRequest {
         let userMessage: String
         let previousResponseId: String?
         let conversationId: String?
+        var model: String? = nil
     }
 
     struct FunctionOutputCall {
@@ -761,7 +1005,8 @@ private final class MockOpenAIService: OpenAIServiceProtocol {
             ChatRequest(
                 userMessage: userMessage,
                 previousResponseId: previousResponseId,
-                conversationId: conversationId
+                conversationId: conversationId,
+                model: prompt.openAIModel
             )
         )
         return sendChatResponse

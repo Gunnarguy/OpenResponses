@@ -116,6 +116,30 @@ struct ChatView: View {
             }
             .macSheetFrame(width: 520, height: 600)
         }
+        // Ask Before Switching Models: the held message is sent only from "Switch and Send". The binding never
+        // clears the request itself, so a button's action always finds it.
+        .alert(
+            viewModel.pendingModelSwitch?.title ?? "",
+            isPresented: Binding(get: { viewModel.pendingModelSwitch != nil }, set: { _ in }),
+            presenting: viewModel.pendingModelSwitch
+        ) { request in
+            if request.canKeep {
+                Button("Keep Using \(request.fromModel)") {
+                    userInput = ""
+                    inputFocused = false
+                    viewModel.keepRetiringModel()
+                }
+            }
+            Button("Switch and Send") {
+                userInput = ""
+                inputFocused = false
+                viewModel.approveModelSwitch(send: true)
+            }
+            Button("Switch Only") { viewModel.approveModelSwitch(send: false) }
+            Button("Cancel", role: .cancel) { viewModel.declineModelSwitch() }
+        } message: { request in
+            Text(request.message)
+        }
         // Local Python: dismissing the sheet counts as "Don't Run".
         .sheet(item: $viewModel.pendingPythonRun, onDismiss: { viewModel.resolvePythonRun(approved: false) }) { request in
             PythonRunApprovalSheet(request: request) { approved in viewModel.resolvePythonRun(approved: approved) }
@@ -314,6 +338,8 @@ struct ChatView: View {
                 onSend: {
                     // Send action
                     viewModel.sendUserMessage(userInput)
+                    // Held by Ask Before Switching Models: the draft stays in the box until the user decides.
+                    guard viewModel.pendingModelSwitch == nil else { return }
                     userInput = ""              // Clear the input field
                     inputFocused = false        // Dismiss keyboard
                 },
