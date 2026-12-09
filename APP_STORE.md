@@ -1,5 +1,7 @@
 # OpenResponses App Store package
 
+> **Update 2026-12-09:** 3.2 is live on iPhone, iPad (build 59) and Mac (build 61), released December 2, 2026: [3.2 release notes](docs/ReleaseNotes_3.2.0.md). 3.3 exists in App Store Connect for iOS and macOS; its What's New is `fastlane/metadata/en-US/release_notes.txt` and `fastlane/metadata_mac/release_notes.txt`, its reviewer notes `fastlane/metadata/review_information/notes.txt` and `fastlane/metadata_mac/review_notes.txt`.
+
 > **Update 2026-11-23:** iOS 3.1 is live (approved November 23, 2026, build 57) with the OpenResponses Pro In-App Purchase approved; macOS 3.1, the first Mac version (build 60), was approved and is live the same day. Store text: `fastlane/metadata/en-US` (What's New `release_notes.txt`), reviewer notes `fastlane/metadata/review_information/notes.txt`, [3.1 release notes](docs/ReleaseNotes_3.1.0.md), [Pro](docs/pro-purchase.md).
 
 > **Update 2026-11-20:** 3.0 is live (released November 20, 2026, build 56): [3.0 release notes](docs/ReleaseNotes_3.0.0.md).

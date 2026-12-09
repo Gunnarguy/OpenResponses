@@ -1,21 +1,18 @@
 # Current State
 
-Updated: 2026-12-03
+Updated: 2026-12-09
 Branch/worktree: main in the repo root. HEAD 1a94f49; the 3 handoff commits e97f137, 76ebf07, 1a94f49 (all `[ci skip]`) are local and not pushed. Untracked `.codex/config.toml` is an earlier session's; leave it.
-Last verified commit: 1a94f49 (no app code changed since 6a55ab3, the 3.2 build commit: GitHub CI run 46733804332, 412 tests, 4 skipped, 0 failures [test_verified])
+Last verified commit: 66bfbb2 (model lock: 427 unit tests, 0 failures; macOS build succeeded; UI tests 7 of 7)
 
 ## Objective
-"Ask Before Switching Models" (a model lock) for 3.3, built 2026-12-03 at Gunnar's word ("go ahead and start building it", then "Yes, add it" for Keep Using). A user (Laura Smith, by email) asked whether the App Store version keeps a draft unsent until she approves sending it to a replacement model. 3.2 has none: `migrateRetiredModel` moves a preset off a retiring model on its own, with no notice. Code, tests, codemap and CHANGELOG are done and verified; NOTHING IS COMMITTED (Gunnar has not said commit). Not yet seen on a device.
+Release 3.3 (Ask Before Switching Models) on iPhone, iPad and Mac. Gunnar created 3.3 in App Store Connect on 2026-12-09: iOS 6b1ca6e8-d337-43b1-84e7-26eb3b2ab8f1, macOS 04a57441-ae01-4ee9-ad6a-102714547b4b, PREPARE_FOR_SUBMISSION, release after approval. No 3.3 build exists yet: it needs a push to main without `[ci skip]`, which only Gunnar can approve.
 
 ## Status
-- 3.2 is LIVE: iOS build 59 and Mac build 61 READY_FOR_SALE, read 2026-12-03 [measured]. The 3.2 close-out is NOT done (never answered): CHANGELOG 3.2 date, `docs/ReleaseNotes_3.2.0.md`, GitHub release v3.2 at 6a55ab3, Notion row 42949a74d54f81c7a532ff2de04047d1 to Completed plus App Store on the other v3.2 rows, MARKETING_VERSION 3.3 in all 4 pbxproj lines, 3.3 created in App Store Connect for iOS and macOS, `scripts/asc/release.py` ids. Each push needs his word.
-- Model lock, what it does (CHANGELOG "3.3 — in development"):
-  - Settings > Model & Reasoning > Ask Before Switching Models, off by default (UserDefaults `askBeforeSwitchingModels`, app-wide, not a Prompt field).
-  - On: a retiring model stays (launch, model-list refresh, settings saves, Prompt Library); the chat bar marks it; a send is held before request validation with the draft left in the box; the alert lists the replacement and every other setting the switch changes; buttons Keep Using X (when offered), Switch and Send, Switch Only, Cancel. An approved switch adds "Switched from X to Y" to the chat.
-  - Keep Using: offered when the account's last GET /models list has the model (`accountListedModelIDs`, written by `refreshAccountModels`) and any `shutdown_date` is ahead, and only when `ModelCompatibilityService.capabilitiesIgnoringRetirement` knows its settings, so the request keeps its tools and reasoning. `getCapabilities` returns them for a kept model (`ModelLock.isKeeping`). Kept models: `modelLockKeptModels`. Not keepable: gpt-5, gpt-5-pro, o3, o3-pro (no capability entry). Why: OpenAI gives at least 6 months' notice for GA models (deprecations page, read 2026-12-03), and the app moves presets as soon as a retirement is announced.
-  - `loadActivePrompt` no longer turns the browser tool off for a retiring model while the lock holds it.
-- Reply to the user, ready, not sent (Gunnar sends it): `/private/tmp/claude-501/-Users-gunnarhostetler-Documents-GitHub-OpenResponses/c6b8f00a-03ae-4c03-a7ea-0dd047a19d96/scratchpad/laura-reply.txt` (scratchpad; may be cleared on reboot). The 3.2 paragraphs were checked against 6a55ab3 by two reviewers; the last paragraph describes the new setting.
-- Notion: v3.3 Target Release option added; row "Ask Before Switching Models (model lock)" https://app.notion.com/p/42c49a74d54f813bb206d7495094cdaf, In Progress, body updated with Keep Using.
+- 3.2 live on both platforms since 2026-12-02 (iTunes lookup `currentVersionReleaseDate` 2026-12-02T16:23:51Z); iOS build 59, Mac build 61. Close-out done 2026-12-09 except the GitHub release v3.2 (needs his word).
+- Done 2026-12-09, uncommitted at the time of writing: MARKETING_VERSION 3.3 (4 lines); `scripts/asc/release.py` points at both 3.3 versions; 3.3 What's New (`fastlane/metadata/en-US/release_notes.txt`, `fastlane/metadata_mac/release_notes.txt`, the same text) and reviewer notes (`fastlane/metadata/review_information/notes.txt` 3946 chars, `fastlane/metadata_mac/review_notes.txt` 3991 chars) written AND set on both 3.3 versions in App Store Connect, read back equal; CHANGELOG 3.2 dated and 3.3 marketing line; new `docs/ReleaseNotes_3.2.0.md`; README (Version 3.2 section, 3.3 next, docs table), ROADMAP (Now, 3.3, 3.2), SECURITY versions table, APP_STORE update line, PRIVACY item 7 (what the lock stores), `docs/model-catalog.md` (the lock), ARCHITECTURE header and the `repository` codemap slice.
+- Notion: 3.2 Release row 42949a74d54f81c7a532ff2de04047d1 Completed, Shipped On App Store, Completed 2026-12-02; App Store added to the three other v3.2 rows; new rows "Bump MARKETING_VERSION to 3.3 ..." (Completed) and "Release 3.3: iOS and Mac builds" (To Do); the model lock row 42c49a74d54f813bb206d7495094cdaf stays In Progress until seen on a device.
+- The model lock (commit 66bfbb2): Settings > Model & Reasoning > Ask Before Switching Models, off by default; Keep Using while OpenAI still lists the model and the app knows its settings. Details in CHANGELOG 3.3.
+- Reply to the user who asked (Laura) is in the session scratchpad, not sent; Gunnar sends it.
 
 ## Active Constraints
 - Saved presets decode with synthesized Codable via try?; never add a non-optional Prompt property.
@@ -41,4 +38,4 @@ Last verified commit: 1a94f49 (no app code changed since 6a55ab3, the 3.2 build 
 - Not covered: OpenAI repointing a plain name (gpt-6.1-sol) to a newer snapshot; the response's `model` field names the snapshot that answered, so a later version could warn when it changes. The Ask OpenResponses shortcut sends a preset's model as saved, with no lock.
 
 ## Exact Next Action
-Ask Gunnar whether to commit the model lock (the files under Working Set, the codemap and CHANGELOG; leave `.codex/config.toml`). Commit message names Laura's request and the verification lines above. Do not push without his word; a push without `[ci skip]` starts Xcode Cloud archives of 3.2-numbered builds, so do the 3.2 close-out (MARKETING_VERSION 3.3) before any non-skip push.
+At Gunnar's word, commit the 2026-12-09 release-prep files (leave `.codex/config.toml`) without `[ci skip]` and push main. That starts Xcode Cloud runs for iOS ("Default") and macOS ("Mac Release"); the next run numbers (62 and up) become the 3.3 build numbers. When both builds are VALID: `zsh -ic "python3 release.py attach --go"` and `zsh -ic "python3 release.py attach --go --mac"` from `scripts/asc`, then `submit --go` for each, at his word. Before submitting, try the lock on a device (Settings > Model & Reasoning > Ask Before Switching Models, a retired model selected, then send).

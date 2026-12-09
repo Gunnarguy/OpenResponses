@@ -19,6 +19,12 @@ that cannot be read leaves those fallbacks in place until the next try.
 A model whose GET /models entry has a `shutdown_date` within 30 days, or past, counts as retired: it leaves the model
 lists, and a preset naming it moves to its replacement.
 
+From 3.3, Settings → Model & Reasoning → Ask Before Switching Models (off by default) stops that move: the preset keeps
+its model, and the next send waits for the user to keep it, switch or cancel (`ChatViewModel+ModelLock.swift`). Keep
+Using is offered only while the account's last GET /models list still has the model and any `shutdown_date` is ahead,
+and only when `ModelCompatibilityService` knows the model's settings; `getCapabilities` then answers for the kept model
+as it did before retirement.
+
 The docs request carries no personal data, chat content or API key, and Explore Demo and unit tests make none. The
 privacy policy at https://gunndamental.com/openresponses/privacy/ describes both automatic requests (section 3, updated
 2026-09-29). Page text is parsed as data for settings the app already has, never run (App Review Guideline 2.5.2).

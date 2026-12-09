@@ -11,8 +11,8 @@ from asc import call
 MAC = "--mac" in sys.argv
 PLATFORM = "MAC_OS" if MAC else "IOS"
 APP, PRODUCT = "6757338355", "02676c39-e39d-49e8-af7f-412bc7c32473"
-VERSION = "5cbaabc0-7df0-4fbc-ad13-c083036df393" if MAC else "bfbf1a42-5601-488d-af52-f8c575914e78"
-MARKETING = "3.2"  # iOS 3.1 was 1e4281fc-a6c5-4870-a02b-bd98bc82667e, 3.0 was 4d37e25a-abb9-4a0c-a98b-b26853b58bc0
+VERSION = "04a57441-ae01-4ee9-ad6a-102714547b4b" if MAC else "6b1ca6e8-d337-43b1-84e7-26eb3b2ab8f1"
+MARKETING = "3.3"  # iOS 3.2 was bfbf1a42-5601-488d-af52-f8c575914e78 (Mac 5cbaabc0-7df0-4fbc-ad13-c083036df393), 3.1 was 1e4281fc-a6c5-4870-a02b-bd98bc82667e, 3.0 was 4d37e25a-abb9-4a0c-a98b-b26853b58bc0
 # A first In-App Purchase goes to App Review with the app version: its draft version is a second item in the same review
 # submission (App Store Connect API 4.4.1 "Working with In-App Purchase versions", read 2026-11-22).
 IAP_VERSIONS = []  # OpenResponses Pro (In-App Purchase 6838132013, version b572ee50) was approved with 3.1; list a new draft version here only if one is made

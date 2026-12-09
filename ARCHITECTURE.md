@@ -1,6 +1,6 @@
 # OpenResponses system architecture
 
-**Current source:** November 23, 2026, v3.2 in development; 3.1 shipped on iPhone and iPad November 23 as build 57 and on the Mac the same day as build 60; 3.0 shipped November 20 as build 56, and [CHANGELOG.md](CHANGELOG.md) records each release. The [2.6 technical change record](docs/releases/v2.6/TechnicalChanges.md) is the detailed service/contract reference; the [source inventory](docs/releases/v2.6/SourceInventory.md) identifies the 2.6 implementation snapshot.
+**Current source:** December 9, 2026, v3.3 in development; 3.2 shipped on iPhone, iPad and Mac December 2 as builds 59 (iOS) and 61 (Mac); 3.1 shipped on iPhone and iPad November 23 as build 57 and on the Mac the same day as build 60; 3.0 shipped November 20 as build 56, and [CHANGELOG.md](CHANGELOG.md) records each release. The [2.6 technical change record](docs/releases/v2.6/TechnicalChanges.md) is the detailed service/contract reference; the [source inventory](docs/releases/v2.6/SourceInventory.md) identifies the 2.6 implementation snapshot.
 
 ## App ownership and execution
 

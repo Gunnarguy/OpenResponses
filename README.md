@@ -17,6 +17,14 @@
   <img alt="License" src="https://img.shields.io/badge/License-MIT-10B981?style=for-the-badge">
 </p>
 
+## Version 3.2
+
+Version 3.2 lets you turn off the web pages that load under an answer (Settings → Tools → Search → Web page previews, from [issue #78](https://github.com/Gunnarguy/OpenResponses/issues/78)); with it off, links stay in the text and the pages aren't loaded. On the Mac, Take Photo is gone from the attachment menu. On iPhone and iPad, 3.2 is the first build with the code shared with the native Mac app. See the [3.2 release notes](docs/ReleaseNotes_3.2.0.md).
+
+**App Store, checked December 9, 2026:** 3.2 is live on iPhone and iPad (build **59**) and on the Mac (build **61**), released December 2, 2026.
+
+**Next, 3.3 (in development):** Ask Before Switching Models (Settings → Model & Reasoning). When OpenAI retires a model, the app moves a preset to its replacement on its own; with this setting on, the model stays, and a send waits with the draft in the box until you keep the old model (while OpenAI still serves it), switch, or cancel. See [CHANGELOG.md](CHANGELOG.md) under 3.3.
+
 ## Version 3.1
 
 Version 3.1 adds GPT-6.2 and takes OpenResponses outside the chat. GPT-6.2 Sol is the default for new presets, with GPT-6.2 Astra and GPT-6.1 Terra in every model menu, and on GPT-6.2 the system prompt goes in as a developer message the API can cache. "Ask OpenResponses" answers from Siri, Spotlight, the Action button or the Shortcuts app without opening the app, "New Chat in OpenResponses" opens a chat with your text and files in it, and the share sheet takes text, links, images and files into a new chat, unsent. Those and a 12-hour prompt cache lifetime are **OpenResponses Pro**, a one-time USD 4.99 purchase (Settings → OpenResponses Pro); everything that was already in the app stays free, and so do the new models and fixes. 3.1 is also the first version on the Mac, as a native macOS app. See the [3.1 release notes](docs/ReleaseNotes_3.1.0.md), its [What's New](fastlane/metadata/en-US/release_notes.txt) and the [changelog](CHANGELOG.md).
@@ -268,7 +276,8 @@ For details, refer to [SECURITY.md](SECURITY.md) and [PRIVACY.md](PRIVACY.md).
 | [Release Notes (v2.8.0)](docs/ReleaseNotes_2.8.0.md) | Summary of changes, fixes, and updates in version 2.8.0 |
 | [Release Notes (v2.9.0)](docs/ReleaseNotes_2.9.0.md) | Summary of version 2.9.0 |
 | [Release Notes (v3.0.0)](docs/ReleaseNotes_3.0.0.md) | Summary of version 3.0.0 |
-| [Release Notes (v3.1.0)](docs/ReleaseNotes_3.1.0.md) | Version 3.1.0, the version on the App Store, with its [What's New](fastlane/metadata/en-US/release_notes.txt) |
+| [Release Notes (v3.1.0)](docs/ReleaseNotes_3.1.0.md) | Version 3.1.0: Pro, Shortcuts, the share sheet and the first Mac version |
+| [Release Notes (v3.2.0)](docs/ReleaseNotes_3.2.0.md) | Version 3.2.0, the version on the App Store |
 
 ---
 

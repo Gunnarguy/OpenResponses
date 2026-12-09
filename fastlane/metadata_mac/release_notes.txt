@@ -1,9 +1,9 @@
-Web page previews can be turned off.
+Ask Before Switching Models.
 
-When an answer links to a web page, the app loads that page under the answer, and there wasn't a switch to hide it.  Now there is, in Settings → Tools → Search → Web page previews.  With it off, the links stay in the text and the pages aren't loaded.  It's on by default, so nothing changes unless you turn it off.
+When OpenAI retires a model, the app moves your preset to its replacement on its own, and until now nothing on screen told you.  There's now a setting for that, in Settings → Model & Reasoning → Ask Before Switching Models.  With it on, the model stays selected and the chat bar marks it.  When you send, your message waits in the box, and the app shows you which model is being retired, what it would switch to, and every other setting the switch would change, like pro reasoning or the browser tool.
 
-The Response Includes switches in Request Options only choose what the API sends back with each answer, so the note under them now tells you where the previews switch is.
+From there you can switch and send, switch without sending, keep using the old model for as long as OpenAI still serves it (when the app has that model's settings), or cancel and keep your draft and the model as they are.  OpenAI announces a retirement months before it shuts a model down, so keeping it can buy you that time.  If you do switch, the chat notes which model it switched from and to.
 
-Take Photo is gone from the attachment menu on the Mac.  It only opened a "Camera not available" message.
+It's off by default, so nothing changes unless you turn it on.
 
-Thanks to the person who reported this on GitHub.
+Thanks to the person who asked about this by email.

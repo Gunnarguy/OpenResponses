@@ -4,9 +4,20 @@
 
 ## Now
 
-- iPhone and iPad: 3.1 (build 57) is live on the App Store since November 23, 2026, with the OpenResponses Pro In-App Purchase approved. 3.0 (build 56) went live November 20.
-- Mac: macOS 3.1 (build 60), the first Mac version, is live on the App Store since November 23, 2026.
-- Next: 3.2. The marketing version is 3.2 in all four `MARKETING_VERSION` lines and 3.2 exists for iOS and macOS in App Store Connect (November 23, 2026). The first change in it: the Mac's attachment menu leaves out Take Photo (CHANGELOG, Unreleased).
+- iPhone, iPad and Mac: 3.2 is live on the App Store since December 2, 2026 (iOS build 59, macOS build 61).
+- Next: 3.3. The marketing version is 3.3 in all four `MARKETING_VERSION` lines and 3.3 exists for iOS and macOS in App Store Connect (December 9, 2026).
+
+## 3.3 (in development)
+
+- [x] Ask Before Switching Models: a retiring model stays until the user keeps it, switches or cancels; the send waits with the draft in the box (CHANGELOG 3.3; asked for by a user by email, 2026-12-03).
+- [ ] The alert, Keep Using and the held draft seen on an iPhone and on the Mac.
+
+## 3.2 (released December 2, 2026 on iPhone, iPad and Mac)
+
+- [x] Web page previews switch (issue #78).
+- [x] Take Photo removed from the Mac's attachment menu.
+- [x] iPhone and iPad carry the code shared with the native Mac app.
+- [ ] 3.2 seen on an iPhone (no TestFlight group existed at submission).
 
 ## 3.1 (released November 23, 2026 on iPhone, iPad and Mac)
 

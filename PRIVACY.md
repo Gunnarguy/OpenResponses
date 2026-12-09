@@ -23,6 +23,7 @@ The following information is persisted within the app’s local sandboxed direct
 4. **Security-Scoped Bookmarks:** When you import files or folders for processing, Apple generates security-scoped bookmarks stored on-device to retain access permissions across launches.
 5. **Share sheet and New Chat items (from version 3.1):** Text, links, images and files you save from the share sheet, or pass to the "New Chat in OpenResponses" shortcut, are written to an inbox on the device (the App Group `group.Gunndamental.OpenResponses` on iPhone and iPad, the app's own Application Support folder on the Mac) and stay there until the app next comes forward, opens them as an unsent new chat and deletes them from the inbox. Nothing is sent from the share sheet or by New Chat.
 6. **OpenResponses Pro state (from version 3.1):** Whether Pro is unlocked is stored on the device (in the shared container on iPhone and iPad, in the app's own container on the Mac), decided from StoreKit's current entitlements. The purchase itself is handled by Apple; the app never sees payment details.
+7. **Ask Before Switching Models (from version 3.3):** The setting itself, the model IDs from your account's last OpenAI model list (used to tell whether OpenAI still serves a retiring model), and the retiring models you chose to keep using are stored in the app's preferences on the device. They are not sent anywhere.
 
 ---
 
