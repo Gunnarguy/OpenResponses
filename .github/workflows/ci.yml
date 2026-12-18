@@ -13,6 +13,10 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Every job only reads the repository (CodeQL actions/missing-workflow-permissions, 2026-12-17).
+permissions:
+  contents: read
+
 jobs:
   build-and-test:
     name: Build & Test
