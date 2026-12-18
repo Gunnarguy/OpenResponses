@@ -4,11 +4,11 @@
   "name": "Chat Turn",
   "aliases": ["Sending a message", "streaming the answer", "Stop streaming", "Message input", "Send"],
   "purpose": "Sends a user message and streams the assistant's answer with SSE event decoding, delta buffering, and cancellation.",
-  "revision": "1a94f49",
-  "verified_on": "2026-12-03",
+  "revision": "b8d59c8",
+  "verified_on": "2026-12-18",
   "entry_points": ["ChatView", "ChatInputView"],
   "files": [
-    {"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "role": "shared", "blob": "76a21b7ff23a948c976ac3293390af581617e948"},
+    {"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "role": "shared", "blob": "a44edcca9b497e393ce4b5fb9a1b4b5fc4afe729"},
     {"path": "OpenResponses/Features/Chat/Components/ChatInputView.swift", "role": "shared", "blob": "d67cab8cf1eab7bc8c955b00c01704ed774cb951"},
     {"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "role": "primary", "blob": "dff7b5abb4274537d09d3036074bd9dae30da024"},
     {"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel+Streaming.swift", "role": "primary", "blob": "b45ee3cdb25634997e21161d30ce8f017b187a47"},
@@ -22,11 +22,11 @@
     {"path": "OpenResponses/Features/Chat/ViewModels/ManagedResponsePresentation.swift", "role": "shared", "blob": "6063db0a5ab62fa8ccdb8f21e6500996c12b1287"},
     {"path": "OpenResponsesTests/StreamingEventDecodingTests.swift", "role": "test", "blob": "d10b76c10db426ba92ac36251724e65c1b5e4a9c"},
     {"path": "OpenResponsesTests/StreamingTerminationTests.swift", "role": "test", "blob": "24264432f19b9d2547aa6dbca2cfdb8f203e6c81"},
-    {"path": "OpenResponsesTests/OpenAIServiceTests.swift", "role": "test", "blob": "f1e209df02c929deb7db1b09b55a4d022e9e7829"},
+    {"path": "OpenResponsesTests/OpenAIServiceTests.swift", "role": "test", "blob": "f2f3ceee8502dd319fe107f4f63fa09fe6cb4b85"},
     {"path": "OpenResponses/Features/Chat/Components/MessageBubbleView.swift", "role": "shared", "blob": "f18f3f741dd9e713dd68186689a2ba7c52e160f7"}
   ],
   "nodes": [
-    {"id": "ChatView", "kind": "view", "path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 4, "match": "struct ChatView: View {", "status": "VERIFIED"},
+    {"id": "ChatView", "kind": "view", "path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 5, "match": "struct ChatView: View {", "status": "VERIFIED"},
     {"id": "ChatInputView", "kind": "view", "path": "OpenResponses/Features/Chat/Components/ChatInputView.swift", "line": 3, "match": "struct ChatInputView: View {", "status": "VERIFIED"},
     {"id": "ChatViewModel.sendUserMessage", "kind": "function", "path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "line": 1214, "match": "    func sendUserMessage(_ text: String, bypassMCPGate: Bool = false, bypassAIDataSharingConsent: Bool = false) {", "status": "VERIFIED"},
     {"id": "ChatViewModel.cancelStreaming", "kind": "function", "path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "line": 5349, "match": "    func cancelStreaming() {", "status": "VERIFIED"},
@@ -59,10 +59,10 @@
     {"id": "InlineMarkdown", "kind": "util", "path": "OpenResponses/Features/Chat/Components/MessageBubbleView.swift", "line": 391, "match": "enum InlineMarkdown {", "status": "VERIFIED", "note": "reasoning summaries render inline Markdown"}
   ],
   "edges": [
-    {"from": "ChatView", "to": "ChatInputView", "type": "renders", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 335, "match": "            ChatInputView("}]},
-    {"from": "ChatView", "to": "ChatViewModel.sendUserMessage", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 340, "match": "                    viewModel.sendUserMessage(userInput)"}]},
-    {"from": "ChatView", "to": "ChatViewModel.cancelStreaming", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 322, "match": "                Button(action: { viewModel.cancelStreaming() }) {"}]},
-    {"from": "ChatView", "to": "state:isStreaming", "type": "reads", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 321, "match": "            if viewModel.isStreaming {"}]},
+    {"from": "ChatView", "to": "ChatInputView", "type": "renders", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 381, "match": "            ChatInputView("}]},
+    {"from": "ChatView", "to": "ChatViewModel.sendUserMessage", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 386, "match": "                    viewModel.sendUserMessage(userInput)"}]},
+    {"from": "ChatView", "to": "ChatViewModel.cancelStreaming", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 368, "match": "                Button(action: { viewModel.cancelStreaming() }) {"}]},
+    {"from": "ChatView", "to": "state:isStreaming", "type": "reads", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 367, "match": "            if viewModel.isStreaming {"}]},
     {"from": "Prompt.enableStreaming", "to": "ChatViewModel.sendUserMessage", "type": "configures", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "line": 1331, "match": "        let streamingEnabled = activePrompt.enableStreaming && !activePrompt.backgroundMode"}]},
     {"from": "ChatViewModel.sendUserMessage", "to": "OpenAIService.streamChatRequest", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "line": 1635, "match": "                    let stream = api.streamChatRequest("}]},
     {"from": "ChatViewModel.sendUserMessage", "to": "ChatViewModel.handleStreamChunk", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "line": 1660, "match": "                            self.handleStreamChunk(chunk, for: assistantMsgId)"}]},

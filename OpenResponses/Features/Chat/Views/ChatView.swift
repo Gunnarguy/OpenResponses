@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -5,6 +6,8 @@ struct ChatView: View {
     @EnvironmentObject private var viewModel: ChatViewModel
     // Observe activity visibility to update the Details panel in real-time
     @ObservedObject private var activityVisibility = ActivityVisibility.shared
+    @ObservedObject private var proTip = ProTipService.shared
+    @ObservedObject private var proStore = ProStore.shared
     @State private var userInput: String = ""
     @State private var showFilePicker: Bool = false // To present the file importer
     @State private var showImagePicker: Bool = false // To present the image picker
@@ -266,8 +269,51 @@ struct ChatView: View {
     private var bottomInset: some View {
         VStack(spacing: 0) {
             activityFeed
+            if proTip.isVisible {
+                proTipLine
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
             inputArea
         }
+        .animation(.easeInOut(duration: 0.25), value: proTip.isVisible)
+    }
+
+    /// OpenResponses Pro's one line (3.3), shown once on a device after the third clean answer (ProTipService).
+    private var proTipLine: some View {
+        HStack(alignment: .center, spacing: 10) {
+            Image(systemName: "sparkles")
+                .foregroundStyle(Color.accentColor)
+                .accessibilityHidden(true)
+            Text(ProTipService.text(price: proStore.product?.displayPrice))
+                .font(.footnote)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 4)
+            Button("See Pro") {
+                proTip.dismiss()
+                proStore.showPaywall(.shortcuts)
+            }
+            .font(.footnote.weight(.semibold))
+            .buttonStyle(.borderless)
+            .accessibilityIdentifier("proTip.open")
+            Button {
+                proTip.dismiss()
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel("Close the Pro note")
+            .accessibilityIdentifier("proTip.close")
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 10))
+        .padding(.horizontal)
+        .padding(.bottom, 8)
+        .accessibilityElement(children: .contain)
     }
 
     @ViewBuilder

@@ -4,8 +4,8 @@
   "name": "Native Runner",
   "aliases": ["Native tool execution", "function and custom tools", "async and programmatic calls", "multi-agent WebSocket turns", "Tool rounds", "Client tool calls", "Tool Execution Timeline"],
   "purpose": "Coordinates native tool execution, modern model routing, function dispatch, result submission, and multi-agent WebSocket turns.",
-  "revision": "1a94f49",
-  "verified_on": "2026-12-03",
+  "revision": "b8d59c8",
+  "verified_on": "2026-12-18",
   "entry_points": ["ChatView", "ChatViewModel.sendUserMessage"],
   "files": [
     {"path": "OpenResponses/Core/Services/ResponseTurnRunner.swift", "role": "primary", "blob": "fbb79db461b712a79354b425cabf8ecf5b39b3eb"},
@@ -13,7 +13,7 @@
     {"path": "OpenResponses/Core/Services/ResponsesAPIClient.swift", "role": "primary", "blob": "977035ea83a3140ae2f6e4ebbdff8f3a04dd35ed"},
     {"path": "OpenResponses/Core/Utilities/FunctionOutputSummarizer.swift", "role": "primary", "blob": "4d2156566c95226bc1a44ab779a3c580762a0727"},
     {"path": "OpenResponses/Features/Chat/Components/ToolTimelineView.swift", "role": "primary", "blob": "d0ca4b047faff3ea44bf47fcc38d8fc0eaab5ae0"},
-    {"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "role": "shared", "blob": "76a21b7ff23a948c976ac3293390af581617e948"},
+    {"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "role": "shared", "blob": "a44edcca9b497e393ce4b5fb9a1b4b5fc4afe729"},
     {"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "role": "shared", "blob": "dff7b5abb4274537d09d3036074bd9dae30da024"},
     {"path": "OpenResponses/Features/Chat/Components/MessageBubbleView.swift", "role": "shared", "blob": "f18f3f741dd9e713dd68186689a2ba7c52e160f7"},
     {"path": "OpenResponses/Features/Chat/ViewModels/ManagedResponsePresentation.swift", "role": "shared", "blob": "6063db0a5ab62fa8ccdb8f21e6500996c12b1287"},
@@ -25,7 +25,7 @@
     {"path": "OpenResponsesTests/ChatViewModelLifecycleTests.swift", "role": "test", "blob": "b560de6e730cf58a9bb30a8cc958231a7013d0db"}
   ],
   "nodes": [
-    {"id": "ChatView", "kind": "view", "path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 4, "match": "struct ChatView: View {", "status": "VERIFIED"},
+    {"id": "ChatView", "kind": "view", "path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 5, "match": "struct ChatView: View {", "status": "VERIFIED"},
     {"id": "ChatViewModel.sendUserMessage", "kind": "function", "path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "line": 1214, "match": "    func sendUserMessage(_ text: String, bypassMCPGate: Bool = false, bypassAIDataSharingConsent: Bool = false) {", "status": "VERIFIED"},
     {"id": "CurrentModelCatalog.isModern", "kind": "function", "path": "OpenResponses/Core/Models/CurrentModelCatalog.swift", "line": 79, "match": "    nonisolated static func isModern(_ id: String) -> Bool {", "status": "VERIFIED"},
     {"id": "ResponseTurnRunner", "kind": "service", "path": "OpenResponses/Core/Services/ResponseTurnRunner.swift", "line": 5, "match": "final class ResponseTurnRunner {", "status": "VERIFIED"},
@@ -55,7 +55,7 @@
     {"id": "ChatViewModelLifecycleTests", "kind": "test", "path": "OpenResponsesTests/ChatViewModelLifecycleTests.swift", "line": 6, "match": "final class ChatViewModelLifecycleTests: XCTestCase {", "status": "VERIFIED"}
   ],
   "edges": [
-    {"from": "ChatView", "to": "ChatViewModel.sendUserMessage", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 340, "match": "                    viewModel.sendUserMessage(userInput)"}]},
+    {"from": "ChatView", "to": "ChatViewModel.sendUserMessage", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 386, "match": "                    viewModel.sendUserMessage(userInput)"}]},
     {"from": "CurrentModelCatalog.isModern", "to": "ChatViewModel.sendUserMessage", "type": "configures", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "line": 1536, "match": "                if CurrentModelCatalog.isModern(activePrompt.openAIModel), !activePrompt.enableComputerUse, !activePrompt.backgroundMode {"}]},
     {"from": "ChatViewModel.sendUserMessage", "to": "ResponseTurnRunner", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "line": 1580, "match": "                    let result = try await ResponseTurnRunner().run("}]},
     {"from": "ChatViewModel.sendUserMessage", "to": "ResponsesAPIClient", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "line": 1582, "match": "                        stream: { ResponsesAPIClient(managesMCPConnections: true).responseEvents(body: $0) },"}]},
