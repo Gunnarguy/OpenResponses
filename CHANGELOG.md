@@ -2,11 +2,11 @@
 
 This changelog records implemented application behavior. Version 2.6 includes committed development after the last 2.5 source state and the September working-tree additions. Release dates below are documentation/verification dates, not inferred App Store publication dates.
 
-## Next version — on main, not in a build yet
+## Next version on iPhone and iPad — on main; already in Mac build 74
 
 - **Sent messages and the Details chip are easier to read.** Your own message bubble is a solid blue (`#0066D6`) with white text at 5.42:1; it was the accent colour at 80% (about `#3395FF`), 3.05:1, under the 4.5:1 minimum. The bubble's copy, share and more icons are white. The Details chip under the chat uses `Color.accessibleTint` (`#005FCC` light, `#66B2FF` dark) on a solid `Color.chipBackground`: 5.4:1 light and 7.6:1 dark, from 3.25:1. The bubble is one accessibility element with a Copy action, and the conversation list's plus button is labelled New Chat. Merged on 2026-12-19 after the 3.3 builds were submitted; Gunnar decided the same day that it ships in the next version. Xcode Cloud run 72: the sent-message audit passed in light and dark mode.
 
-## 3.3 — submitted December 19, 2026, Waiting for Review on iPhone and iPad (build 69) and Mac (build 70)
+## 3.3 — submitted December 19, 2026, Waiting for Review on iPhone and iPad (build 69) and Mac (build 74, resubmitted the same day)
 
 **Marketing version:** 3.3 in all four `MARKETING_VERSION` lines, moved on 2026-12-09; 3.3 created in App Store Connect for iOS (`6b1ca6e8`) and macOS (`04a57441`) the same day.
 

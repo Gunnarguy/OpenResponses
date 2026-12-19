@@ -5,8 +5,8 @@
 ## Now
 
 - iPhone, iPad and Mac: 3.2 is live on the App Store since December 2, 2026 (iOS build 59, macOS build 61).
-- 3.3 was submitted on December 19, 2026 and is Waiting for Review: iOS build 69, macOS build 70, with new iPhone and iPad screenshots and OpenResponses Pro promoted on the product page.
-- On main for the next version: the sent-message and Details chip contrast fix (CHANGELOG, "Next version").
+- 3.3 was submitted on December 19, 2026 and is Waiting for Review: iOS build 69, macOS build 74 (the Mac was pulled and resubmitted the same day with the prompt's Cancel button fixed), with new iPhone, iPad and Mac screenshots and OpenResponses Pro promoted on the product page.
+- On main for the next iPhone and iPad version, and already in Mac build 74: the sent-message and Details chip contrast fix (CHANGELOG, "Next version").
 
 ## 3.3 (submitted December 19, 2026)
 

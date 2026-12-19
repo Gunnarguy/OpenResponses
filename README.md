@@ -23,7 +23,7 @@ Version 3.2 lets you turn off the web pages that load under an answer (Settings 
 
 **App Store, checked December 9, 2026:** 3.2 is live on iPhone and iPad (build **59**) and on the Mac (build **61**), released December 2, 2026.
 
-**Next, 3.3 (submitted December 19, 2026, Waiting for Review; iOS build 69, Mac build 70):** Ask Before Switching Models (Settings → Model & Reasoning). When OpenAI retires a model, the app moves a preset to its replacement on its own; with this setting on, the model stays, and a send waits with the draft in the box until you keep the old model (while OpenAI still serves it), switch, or cancel. 3.3 also lists GPT-6.3 Astra and sends it requests without pro reasoning mode, which that model lacks. 3.3 also adds two things to OpenResponses Pro, at the same price: an estimated cost in dollars under each answer and for each conversation, and one more Shortcuts action, Get Last Answer. See [CHANGELOG.md](CHANGELOG.md) under 3.3.
+**Next, 3.3 (submitted December 19, 2026, Waiting for Review; iOS build 69, Mac build 74):** Ask Before Switching Models (Settings → Model & Reasoning). When OpenAI retires a model, the app moves a preset to its replacement on its own; with this setting on, the model stays, and a send waits with the draft in the box until you keep the old model (while OpenAI still serves it), switch, or cancel. 3.3 also lists GPT-6.3 Astra and sends it requests without pro reasoning mode, which that model lacks. 3.3 also adds two things to OpenResponses Pro, at the same price: an estimated cost in dollars under each answer and for each conversation, and one more Shortcuts action, Get Last Answer. See [CHANGELOG.md](CHANGELOG.md) under 3.3.
 
 ## Version 3.1
 

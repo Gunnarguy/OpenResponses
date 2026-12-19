@@ -2,7 +2,7 @@
 
 Updated: 2026-12-19 (after the overnight 3.3 run)
 Branch/worktree: main in the repo root, pushed. Untracked `.codex/config.toml` is an earlier session's; leave it.
-Last verified commit: 88400f6 (Mac Debug build `xcodebuild build -destination platform=macOS`: BUILD SUCCEEDED, and the Mac prompt seen with four buttons including Cancel, 2026-12-19; the new unit test `testTheModelSwitchPromptAlwaysOffersCancel` had not run when this was written: GitHub CI on 88400f6 is its first run; codemap 28 slices, 0 errors, 0 warnings). iOS build 69 in review is from 0468ed7.
+Last verified commit: 88400f6 (GitHub CI run 50524863060: Build & Test, Lint, Docs Check and Security Scan success, which includes the new `testTheModelSwitchPromptAlwaysOffersCancel`; Xcode Cloud run 74 SUCCEEDED; the Mac prompt seen with four buttons on the Debug build; codemap 28 slices, 0 errors, 0 warnings). iOS build 69 in review is from 0468ed7, Mac build 74 from 88400f6.
 
 ## Objective
 
@@ -13,7 +13,7 @@ Release 3.3 on iPhone, iPad and Mac. Both versions are Waiting for Review since 
 | Item | State on 2026-12-19 |
 |---|---|
 | iOS 3.3 | WAITING_FOR_REVIEW, build 69 (Xcode Cloud run 69, commit 0468ed7), submission 9811bbf0 |
-| Mac 3.3 | Pulled from review 2026-12-19 (DEVELOPER_REJECTED); waiting for build 74 from 88400f6, then resubmit |
+| Mac 3.3 | WAITING_FOR_REVIEW, build 74 (run 74, commit 88400f6), submission 08727ce2 |
 | Pro purchase version 2 (4abfabe4, 1024x1024 promotional image) | WAITING_FOR_REVIEW, item in the iOS submission |
 | Promoted purchase a3d8a0b5 | IN_REVIEW, visible to all users |
 | Screenshots | 23 composed images on iPhone 6.9 inch (8), 6.5 inch (8), iPad 12.9 inch (7), all COMPLETE. Mac 5 composed images (2880x1800) |
@@ -25,14 +25,13 @@ What 3.3 contains: Ask Before Switching Models; promoted In-App Purchase and one
 
 Not in builds 69 and 70: the sent-message contrast fix (merged in 89bf5e7 after the submission). Gunnar decided on 2026-12-19: "ship it in the next version", so 3.3 stays in review as submitted. User bubble `#0066D6`, `Color.accessibleTint`, `Color.chipBackground`, DEBUG launch argument `-uiTest.colorScheme light|dark`.
 
-## Open on 2026-12-19: Mac 3.3 pulled, fixed, waiting for build 74
+## Mac 3.3 was pulled and resubmitted on 2026-12-19
 
-- Gunnar said "Yes, do it" on 2026-12-19: pull Mac 3.3 from review, fix the missing Cancel, upload Mac screenshots, resubmit. iOS stays in review with build 69.
-- Done: Mac submission 98264d6b cancelled (version DEVELOPER_REJECTED). Fix in 88400f6: on macOS the prompt is a sheet (`ModelSwitchSheet`) drawn from `ModelSwitchRequest.choices`, which always ends in Cancel; iPhone and iPad keep the alert. Pushed; Xcode Cloud run 73 (iOS, spare, do not attach) and run 74 (Mac) started. Build 74 also carries the contrast fix.
-- Done: 5 Mac screenshots on the listing, all COMPLETE (`python3 scripts/asc/screenshots.py replace <dir> --mac --go`). The old 4, including a Pro page shot the new set lacks, are in `~/ASC/openresponses-3.3-assets/replaced-listing-screenshots/APP_DESKTOP/`.
-- Not done: read GitHub CI on 88400f6 (must be green); when build 74 is VALID run `zsh -ic 'python3 release.py attach --mac --go'` and `submit --mac --go` in `scripts/asc`; then update CHANGELOG's 3.3 heading (Mac build number), README, ROADMAP, APP_STORE, ARCHITECTURE and the Notion release row; commit `scripts/asc/screenshots.py` (`--mac` switch, uncommitted) with `[ci skip]`.
-- Mac capture: run `OPENFLAGS="" POS="180, 120" zsh scripts/screenshots/mac_capture.sh <dir> [scene ...]` from the Terminal panel. A sheet is already inside the main window's capture, so use `.w1.png` as `mac-<scene>.png`; for workbench use `.w2.png`.
-- `/private/tmp/openresponses-derived-mac` (Mac Debug build) can be deleted once the Mac is resubmitted.
+- Build 70 showed no Cancel in the retirement prompt on the Mac (a four-button SwiftUI alert drew three). Gunnar said "Yes, do it": pulled (submission 98264d6b cancelled), fixed in 88400f6 (`ModelSwitchSheet`, buttons from `ModelSwitchRequest.choices`, which always ends in Cancel; iPhone and iPad keep the alert), resubmitted as build 74.
+- Build 74 also carries the contrast fix, so the Mac gets it in 3.3 and iPhone and iPad in the next version.
+- Xcode Cloud run 73 made a spare iOS build 73 from 88400f6. It is not attached; iOS stays on build 69.
+- 5 Mac screenshots are on the listing (`python3 scripts/asc/screenshots.py replace <dir> --mac --go`). The old 4, including a Pro page shot the new set lacks, are in `~/ASC/openresponses-3.3-assets/replaced-listing-screenshots/APP_DESKTOP/`.
+- Mac capture: `OPENFLAGS="" POS="180, 120" zsh scripts/screenshots/mac_capture.sh <dir> [scene ...]` from the Terminal panel. A sheet is already inside the main window's capture, so use `.w1.png` as `mac-<scene>.png`; for workbench use `.w2.png`.
 
 ## Active Constraints
 
@@ -74,4 +73,4 @@ Not in builds 69 and 70: the sent-message contrast fix (merged in 89bf5e7 after 
 
 ## Exact Next Action
 
-Finish the "Not done" list above (CI green, attach build 74, resubmit the Mac). Then run `zsh -ic 'python3 scripts/asc/release.py status'` and the same with `--mac`; when both read READY_FOR_SALE: date the 3.3 entry in `CHANGELOG.md`, write `docs/ReleaseNotes_3.3.0.md`, mark the Notion rows shipped, publish GitHub release v3.3, and bump `MARKETING_VERSION` only after both platforms leave review.
+Run `zsh -ic 'python3 scripts/asc/release.py status'` and the same with `--mac`; when both read READY_FOR_SALE: date the 3.3 entry in `CHANGELOG.md`, write `docs/ReleaseNotes_3.3.0.md`, mark the Notion rows shipped, publish GitHub release v3.3, and bump `MARKETING_VERSION` only after both platforms leave review.

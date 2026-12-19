@@ -1,6 +1,6 @@
 # OpenResponses App Store package
 
-> **Update 2026-12-19:** 3.3 is Waiting for Review on iPhone and iPad (build 69) and Mac (build 70), submitted with 23 new iPhone and iPad screenshots (`scripts/asc/screenshots.py`), new listing text and OpenResponses Pro promoted on the product page (purchase version 2 with a promotional image).
+> **Update 2026-12-19:** 3.3 is Waiting for Review on iPhone and iPad (build 69) and Mac (build 74; build 70 was pulled the same day because the retirement prompt had no Cancel button on the Mac), submitted with 23 new iPhone and iPad screenshots and 5 new Mac screenshots (`scripts/asc/screenshots.py`), new listing text and OpenResponses Pro promoted on the product page (purchase version 2 with a promotional image).
 >
 > **Update 2026-12-09:** 3.2 is live on iPhone, iPad (build 59) and Mac (build 61), released December 2, 2026: [3.2 release notes](docs/ReleaseNotes_3.2.0.md). 3.3 exists in App Store Connect for iOS and macOS; its What's New is `fastlane/metadata/en-US/release_notes.txt` and `fastlane/metadata_mac/release_notes.txt`, its reviewer notes `fastlane/metadata/review_information/notes.txt` and `fastlane/metadata_mac/review_notes.txt`.
 
