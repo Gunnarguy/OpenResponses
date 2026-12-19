@@ -2,7 +2,7 @@
 
 Updated: 2026-12-19 (after the overnight 3.3 run)
 Branch/worktree: main in the repo root, pushed. Untracked `.codex/config.toml` is an earlier session's; leave it.
-Last verified commit: 89bf5e7 (unit tests 451, 2 skipped, 0 failures on this tree, local, 2026-12-19; Xcode Cloud run 72 passed every UI test on the same tree as 18f4866; codemap 28 slices, 0 errors, 0 warnings). The submitted 3.3 builds are from 0468ed7.
+Last verified commit: 2e17e3f (docs only on top of 89bf5e7: unit tests 451, 2 skipped, 0 failures on that tree, local, 2026-12-19; Xcode Cloud run 72 passed every UI test on the same tree as 18f4866; codemap 28 slices, 0 errors, 0 warnings; Mac Debug build `xcodebuild build -destination platform=macOS` BUILD SUCCEEDED on 2e17e3f). The submitted 3.3 builds are from 0468ed7.
 
 ## Objective
 
@@ -24,6 +24,15 @@ Release 3.3 on iPhone, iPad and Mac. Both versions are Waiting for Review since 
 What 3.3 contains: Ask Before Switching Models; promoted In-App Purchase and one Pro line in the chat; GPT-6.3 Astra in the catalog with no pro mode and no Ultrafast; Pro-only estimated cost per answer and conversation (`ModelPricing`); Get Last Answer shortcut (needs an unlocked device); locked share sheet and locked Ask shortcut queue the Pro page; new paywall and Settings copy; the lock alert's shutdown day read in UTC.
 
 Not in builds 69 and 70: the sent-message contrast fix (merged in 89bf5e7 after the submission). Gunnar decided on 2026-12-19: "ship it in the next version", so 3.3 stays in review as submitted. User bubble `#0066D6`, `Color.accessibleTint`, `Color.chipBackground`, DEBUG launch argument `-uiTest.colorScheme light|dark`.
+
+## Open on 2026-12-19: Mac alert has no Cancel, Mac screenshots wait
+
+- Defect in the submitted Mac build 70 [measured, screenshot]: the retirement alert (`ChatView.swift:130`, four buttons when `request.canKeep`) shows Keep Using, Switch and Send and Switch Only on macOS and no Cancel. Its text still says "Cancel keeps your message in the box". Whether Escape cancels was not checked. iPhone and iPad show all four.
+- Five Mac screenshots (2880x1800) are composed in `~/ASC/openresponses-3.3-assets/APP_DESKTOP/` and not uploaded: Mac 3.3 is Waiting for Review. Screenshot 1 shows the alert without Cancel; 5 is the Settings window scaled up.
+- `scripts/screenshots/mac_capture.sh` now passes `--screenshot YES` (a bare `--screenshot` left the scene id over and AppKit took it as a file to open, so no window opened) and takes `OPENFLAGS=""` to launch in front (`open -g` shows only the menu bar). Run it from the Terminal panel with `OPENFLAGS="" POS="180, 120"`. A sheet or alert is already inside the main window's capture, so use `.w1.png` as `mac-<scene>.png`; for workbench use `.w2.png`.
+- `scripts/asc/screenshots.py` reads only the iOS version id; it needs a `--mac` switch before a Mac upload.
+- Waiting on Gunnar: pull Mac 3.3 from review, fix Cancel, new builds, recapture screenshot 1, upload, resubmit; or leave the Mac as submitted.
+- Mac Debug build folder `/private/tmp/openresponses-derived-mac` (332 MB) is kept for a recapture; delete it when the Mac screenshots are settled.
 
 ## Active Constraints
 
@@ -65,4 +74,4 @@ Not in builds 69 and 70: the sent-message contrast fix (merged in 89bf5e7 after 
 
 ## Exact Next Action
 
-Run `zsh -ic 'python3 scripts/asc/release.py status'` and the same with `--mac`. When both read READY_FOR_SALE: date the 3.3 entry in `CHANGELOG.md`, write `docs/ReleaseNotes_3.3.0.md`, mark the Notion rows shipped, publish GitHub release v3.3, and bump `MARKETING_VERSION` only after both platforms leave review.
+First get Gunnar's answer on the Mac question above. Then: Run `zsh -ic 'python3 scripts/asc/release.py status'` and the same with `--mac`. When both read READY_FOR_SALE: date the 3.3 entry in `CHANGELOG.md`, write `docs/ReleaseNotes_3.3.0.md`, mark the Notion rows shipped, publish GitHub release v3.3, and bump `MARKETING_VERSION` only after both platforms leave review.

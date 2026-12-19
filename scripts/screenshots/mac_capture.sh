@@ -47,7 +47,7 @@ se() { osascript -e "tell application \"System Events\" to tell (first process w
 shoot() { # name seconds args...
   local name=$1 wait=$2; shift 2
   pkill -f "$BIN"; sleep 2
-  open -g -n "$APP" --args -ApplePersistenceIgnoreState YES "$@"
+  open ${=OPENFLAGS--g} -n "$APP" --args -ApplePersistenceIgnoreState YES "$@"
   sleep 5
   local pid=$(pgrep -f "$BIN" | head -1) i
   for i in 1 2 3 4 5 6; do [[ -n $("$HERE/.winid" $pid) ]] && break; sleep 2; done
@@ -69,10 +69,12 @@ shoot() { # name seconds args...
     echo "$name: $n windows"
   fi
 }
-shoot model-lock 8 --screenshot --screenshot-scene model-lock
-shoot web-search 8 --screenshot --screenshot-scene web-search
-shoot request-inspector 8 --screenshot --screenshot-scene request-inspector
-shoot model-picker 8 --screenshot --screenshot-scene model-picker
-shoot workbench 8 --screenshot --screenshot-scene workbench
+# "--screenshot YES": AppKit reads arguments as "-key value" pairs, and with a bare --screenshot the scene id was left
+# over and taken as a file to open, so the app opened no window (measured 2026-12-19).
+shoot model-lock 8 --screenshot YES --screenshot-scene model-lock
+shoot web-search 8 --screenshot YES --screenshot-scene web-search
+shoot request-inspector 8 --screenshot YES --screenshot-scene request-inspector
+shoot model-picker 8 --screenshot YES --screenshot-scene model-picker
+shoot workbench 8 --screenshot YES --screenshot-scene workbench
 pkill -f "$BIN"
 echo MAC_CAPTURE_DONE
