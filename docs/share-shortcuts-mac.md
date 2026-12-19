@@ -8,9 +8,11 @@ Added 2026-11-20. Apple's guidance behind each choice is in `docs/research/apple
 |---|---|---|
 | Ask OpenResponses | Sends one question with a saved preset (or the current settings) and an optional image, PDF or text file, and returns the answer as text | In the background, no app window |
 | New Chat in OpenResponses | Opens the app on a new chat with the given text in the message field and the given files attached. Nothing is sent | Opens the app |
+| Get Last Answer (3.3) | Returns the last answer of the most recently changed conversation, read from this device. Nothing is sent | In the background, no app window |
 
 - Code: `OpenResponses/App/Intents/OpenResponsesIntents.swift`. Phrases: "Ask OpenResponses", "Ask OpenResponses a question", "Ask OpenResponses with <preset>", "New chat in OpenResponses", "Start a chat in OpenResponses".
-- Both actions are part of OpenResponses Pro since 3.1 (`ProAccess`): without it, Ask answers with how to unlock Pro (Settings → OpenResponses Pro) and New Chat opens the app on the Pro sheet instead of the chat. A shortcut that sees the cached flag locked asks StoreKit before refusing.
+- 3.3 phrases: "Get the last answer from OpenResponses", "Last answer in OpenResponses". Three App Shortcuts are registered; Apple allows ten per app. Get Last Answer requires an unlocked device (`authenticationPolicy: .requiresAuthentication`), because it reads saved chats; not yet run on a device.
+- All three actions are part of OpenResponses Pro (`ProAccess`; the first two since 3.1): without it, New Chat opens the app on the Pro sheet instead of the chat, and the other two stop with a message and queue the Pro sheet, so it is what the app shows when it is next opened (3.3, `ShortcutAsk.requirePro`; until 3.3 Ask only named Settings → OpenResponses Pro). A shortcut that sees the cached flag locked asks StoreKit before refusing.
 - They run from Siri, Spotlight, the Action button and the Shortcuts app (`OpenResponsesShortcuts`).
 - Ask uses the same consent as the chat: until the person has tapped Allow & Send once in the app, it fails with a message saying so. It also fails without an API key.
 - Ask turns off every tool the app itself runs (browser, local Python, function and custom tools, Calendar, Reminders, Contacts, direct Notion tools, multi-agent, async and programmatic tools), because nobody is in the chat to approve or run them. OpenAI-hosted tools and connectors stay as the preset has them. A connector that asks for approval ends the shortcut with an error naming it.
@@ -21,7 +23,8 @@ Added 2026-11-20. Apple's guidance behind each choice is in `docs/research/apple
 
 - Target `OpenResponsesShare` (`com.apple.share-services`), code `OpenResponsesShare/ShareViewController.swift`, a SwiftUI form hosted in a `UIViewController` (no storyboard).
 - Accepts text, one web link, up to 10 images and up to 10 files (`OpenResponsesShare/Info.plist`). Files over 25 MB are left out and listed.
-- Part of OpenResponses Pro since 3.1: without it the sheet shows a Pro message with only Close, and `ShareModel.save` refuses.
+- Part of OpenResponses Pro since 3.1: without it the sheet shows a Pro message with only Close, and `ShareModel.save` refuses. From 3.3 the locked sheet also queues the Pro sheet (`ProAccess.requestPaywall(.shareSheet)` in `viewDidLoad`), and the message says the Pro page will be waiting in the app.
+- The activation rule also caps attachments at 10 in all (`NSExtensionActivationSupportsAttachmentsWithMaxCount`), so the Pro sheet says "up to 10 images or files".
 - The person can add a question, taps Save, and the extension writes everything to `SharedInbox` in the App Group `group.Gunndamental.OpenResponses`. The app opens it as a new chat the next time it comes forward (`ChatViewModel.takeSharedInbox`, called from `ContentView` on `scenePhase == .active`).
 - Why not answer inside the sheet: the API key is in the app's own Keychain access group, which the extension cannot read, and Apple documents no sanctioned way for a share extension to open its app (`NSExtensionContext.open(_:)` is for Today and iMessage extensions). Answering in the sheet would need a shared Keychain group and a migration of the stored key.
 - Both targets carry the App Group (`Config/OpenResponses.entitlements`, `Config/OpenResponsesShare.entitlements`). A build signed without it falls back to an app-only inbox: shortcuts work, the share extension has nowhere to write.

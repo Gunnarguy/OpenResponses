@@ -188,6 +188,10 @@ struct ConversationExportView: View {
     @State private var showingImportPicker = false
     @State private var exportedURL: URL?
     @State private var errorMessage: String?
+    @ObservedObject private var proStore = ProStore.shared
+    /// The Pro sheet, opened from the locked cost row. Its own sheet: this view is a sheet already, and the one
+    /// ContentView presents for `proStore.paywall` cannot show over it.
+    @State private var showingPro = false
     
     private static let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -253,8 +257,39 @@ struct ConversationExportView: View {
                             MetadataRow(label: "Total Tokens", value: "\(tokens)")
                         }
                     }
+                    // Estimated cost in dollars (3.3, OpenResponses Pro); the token total above stays free.
+                    if let cost = conversationCost {
+                        if proStore.isPro {
+                            MetadataRow(label: "Estimated Cost", value: cost.text)
+                        } else {
+                            Button {
+                                proStore.message = nil
+                                showingPro = true
+                            } label: {
+                                HStack {
+                                    Text("Estimated Cost")
+                                        .font(.subheadline)
+                                        .foregroundStyle(Color.accessibleSecondaryText)
+                                    Spacer()
+                                    Label("Pro", systemImage: "lock.fill")
+                                        .font(.subheadline)
+                                        .foregroundStyle(Color.accessibleSecondaryText)
+                                }
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Estimated cost, part of OpenResponses Pro")
+                            .accessibilityHint("Opens the OpenResponses Pro page")
+                            .accessibilityIdentifier("export.cost.locked")
+                        }
+                    }
                 } header: {
                     Label("Conversation Metadata", systemImage: "info.circle")
+                } footer: {
+                    if conversationCost != nil, proStore.isPro {
+                        Text(ModelPricing.footnote)
+                    }
                 }
                 
                 // MARK: - Info Section
@@ -278,6 +313,10 @@ struct ConversationExportView: View {
                         dismiss()
                     }
                 }
+            }
+            .sheet(isPresented: $showingPro) {
+                ProPaywallView(store: proStore, feature: .conversationCost)
+                    .macSheetFrame(width: 480, height: 600)
             }
             .fileImporter(isPresented: $showingImportPicker, allowedContentTypes: [.json], allowsMultipleSelection: false) { result in
                 do {
@@ -307,6 +346,11 @@ struct ConversationExportView: View {
         }
     }
     
+    /// The conversation's estimated cost from the answers on screen; nil when none can be priced.
+    private var conversationCost: ModelPricing.ConversationCost? {
+        ModelPricing.conversationCost(viewModel.activeConversation?.messages ?? viewModel.messages)
+    }
+
     // MARK: - Export Logic
     
     private func exportCurrentConversation() {

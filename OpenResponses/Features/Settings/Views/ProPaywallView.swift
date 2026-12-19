@@ -11,8 +11,9 @@ struct ProPaywallView: View {
     @Environment(\.dismiss) private var dismiss
 
     private var features: [ProAccess.Feature] {
-        guard let feature else { return ProAccess.Feature.allCases }
-        return [feature] + ProAccess.Feature.allCases.filter { $0 != feature }
+        let listed = ProAccess.Feature.listed
+        guard let feature, listed.contains(feature) else { return listed }
+        return [feature] + listed.filter { $0 != feature }
     }
 
     var body: some View {
@@ -28,7 +29,7 @@ struct ProPaywallView: View {
                             .font(.title2.bold())
                         Text(store.isPro
                              ? "Thank you. Pro covers this Apple Account on iPhone, iPad and Mac."
-                             : "One purchase, no subscription. It covers iPhone, iPad and Mac. Everything else in the app stays free, and you keep using your own OpenAI key.")
+                             : "One purchase, no subscription, for iPhone, iPad and Mac. Everything that's free today stays free, and you keep using your own OpenAI key.")
                             .foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 4)
@@ -69,6 +70,8 @@ struct ProPaywallView: View {
                     } footer: {
                         if store.product == nil {
                             Text("Getting the price from the App Store…")
+                        } else {
+                            Text("Paid once to Apple. Restore Purchases brings it back on your other devices with the same Apple Account.")
                         }
                     }
                 }

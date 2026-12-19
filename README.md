@@ -23,7 +23,7 @@ Version 3.2 lets you turn off the web pages that load under an answer (Settings 
 
 **App Store, checked December 9, 2026:** 3.2 is live on iPhone and iPad (build **59**) and on the Mac (build **61**), released December 2, 2026.
 
-**Next, 3.3 (in development):** Ask Before Switching Models (Settings → Model & Reasoning). When OpenAI retires a model, the app moves a preset to its replacement on its own; with this setting on, the model stays, and a send waits with the draft in the box until you keep the old model (while OpenAI still serves it), switch, or cancel. See [CHANGELOG.md](CHANGELOG.md) under 3.3.
+**Next, 3.3 (in development):** Ask Before Switching Models (Settings → Model & Reasoning). When OpenAI retires a model, the app moves a preset to its replacement on its own; with this setting on, the model stays, and a send waits with the draft in the box until you keep the old model (while OpenAI still serves it), switch, or cancel. 3.3 also lists GPT-6.3 Astra and sends it requests without pro reasoning mode, which that model lacks. 3.3 also adds two things to OpenResponses Pro, at the same price: an estimated cost in dollars under each answer and for each conversation, and one more Shortcuts action, Get Last Answer. See [CHANGELOG.md](CHANGELOG.md) under 3.3.
 
 ## Version 3.1
 
@@ -76,7 +76,7 @@ OpenResponses is a native SwiftUI Playground for OpenAI Responses API. It functi
 | Architecture | MVVM-S |
 | Primary APIs | OpenAI Responses API, OpenAI Decisions API, Notion API, EventKit, Contacts |
 | Storage | Keychain, sandboxed JSON files |
-| Price | Free; OpenResponses Pro is a one-time USD 4.99 In-App Purchase for Shortcuts and Siri, the share sheet and the 12-hour prompt cache |
+| Price | Free; OpenResponses Pro is a one-time USD 4.99 In-App Purchase for Shortcuts and Siri, the share sheet, the 12-hour prompt cache and (from 3.3) conversation cost in dollars |
 | App Store | [Download](https://apps.apple.com/app/apple-store/id6757338355?pt=127101782&ct=GitHub_Repo&mt=8) |
 | Status | Active |
 | License | [MIT](LICENSE) |
@@ -189,7 +189,7 @@ The configurations map to `UserDefaults` (for preferences) or the secure Keychai
 | :--- | :--- | :--- | :--- | :--- |
 | **OpenAI API Key** | Keychain (`openAIKey`) | None | **Yes** | Authenticates all OpenAI network requests. |
 | **Notion Token** | Keychain (`notionApiKey`) | None | No | Authenticates Notion integration requests. |
-| **Model Selection** | `UserDefaults` | `gpt-6.2-sol` | **Yes** | Responses model; GPT-6.2 Sol and Astra, GPT-6.1 Terra and Sol, GPT-6 Sol, Astra and Luna and the GPT-5.6 family are built in, and the model menus also list later general-purpose releases the account can use, with settings read from OpenAI's docs pages. |
+| **Model Selection** | `UserDefaults` | `gpt-6.2-sol` | **Yes** | Responses model; GPT-6.3 Astra (from 3.3), GPT-6.2 Sol and Astra, GPT-6.1 Terra and Sol, GPT-6 Sol, Astra and Luna and the GPT-5.6 family are built in, and the model menus also list later general-purpose releases the account can use, with settings read from OpenAI's docs pages. |
 | **Reasoning Effort** | `UserDefaults` | `medium` | No | Configures model-aware effort choices; current models also expose higher efforts where supported. |
 | **Web Search** | `UserDefaults` | `true` | No | Toggles OpenAI web search capabilities. |
 | **Code Interpreter** | `UserDefaults` | `true` | No | Toggles OpenAI sandboxed Python containers. |

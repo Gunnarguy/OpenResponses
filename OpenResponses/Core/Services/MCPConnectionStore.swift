@@ -22,7 +22,12 @@ struct MCPConnection: Identifiable, Codable, Equatable {
 /// The published model deliberately contains no access tokens, refresh tokens, or client secrets.
 @MainActor
 final class MCPConnectionStore: ObservableObject {
+    #if DEBUG
+    // A screenshot launch (--screenshot) gets a store that never touches the Keychain; nil otherwise.
+    static let shared = ScreenshotMode.connectionStore ?? MCPConnectionStore()
+    #else
     static let shared = MCPConnectionStore()
+    #endif
     @Published private(set) var connections: [MCPConnection] = []
     @Published private(set) var storageError: String?
     private struct Record: Codable, Equatable {

@@ -2,7 +2,9 @@ import Foundation
 
 /// Which text models the app offers and what each accepts. The current models, their settings, the default model,
 /// the earlier models and the retired ones come from the model list built into the app (`ModelCatalog`), verified
-/// against OpenAI's model pages, GPT-6 guide, reasoning guide and async tool calling guide on September 29, 2026.
+/// against OpenAI's model pages, GPT-6 guide, reasoning guide and async tool calling guide on September 29, 2026;
+/// GPT-6.3 Astra (released December 11, 2026) from its model page, the GPT-6.3 guide and the reasoning guide on
+/// December 19, 2026.
 /// Account availability still comes from GET /models; discovery never grants capabilities.
 ///
 /// A later general-purpose release the list does not name (for example `gpt-6.2-sol` or `gpt-7-luna`) is recognized
@@ -104,11 +106,20 @@ enum CurrentModelCatalog {
             .sorted { priority($0) == priority($1) ? $0 < $1 : priority($0) > priority($1) }
     }
 
-    /// Pro reasoning mode: the catalog's `pro`. For a model it does not list yet, every GPT-5.6 and later general
-    /// model, as OpenAI's reasoning guide states ("GPT-5.6 and GPT-6 models support standard and pro reasoning modes",
-    /// September 29, 2026).
+    /// Pro reasoning mode: the catalog's `pro`. For a model it does not list, `proByVersion`.
     static func supportsPro(_ id: String) -> Bool {
-        entry(for: id)?.pro ?? isModern(id)
+        entry(for: id)?.pro ?? proByVersion(id)
+    }
+
+    /// Pro reasoning mode for a model with no catalog entry: general releases from GPT-5.6 through GPT-6.2 only.
+    /// OpenAI's reasoning guide says "GPT-6.3 Astra doesn't support `pro` mode" and offers it "on supported GPT-5.6
+    /// and GPT-6 models", and the GPT-6.3 guide says to remove `mode` when moving from GPT-6.2 Astra (both read
+    /// 2026-12-19). Until 3.3 every later release was assumed to have it, so a preset in pro mode sent
+    /// `reasoning.mode: "pro"` to gpt-6.3-astra. Leaving `mode` out runs standard mode; sending it where it is not
+    /// supported fails the request, so a release after 6.2 gets pro only from a catalog entry.
+    nonisolated static func proByVersion(_ id: String) -> Bool {
+        guard isModern(id), let parsed = generation(id) else { return false }
+        return (parsed.major, parsed.minor) <= (6, 2)
     }
 
     /// Async tool calling: the catalog's `asyncTools`. For a model it does not list yet, general releases numbered
@@ -168,7 +179,9 @@ enum CurrentModelCatalog {
     }
 
     /// Models that accept `service_tier: "ultrafast"`: "It supports GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra, and GPT-6.1
-    /// Sol" (Ultrafast guide, read 2026-11-20). The API reference's older line naming gpt-5.6-sol is out of date.
+    /// Sol" (Ultrafast guide, read 2026-11-20 and again 2026-12-19). The API reference's older line naming gpt-5.6-sol
+    /// is out of date. GPT-6.3 Astra is not among them: it "supports Fast mode but doesn't support Ultrafast mode"
+    /// (model page, read 2026-12-19), so a saved `ultrafast` is left out of its requests.
     nonisolated static let ultrafastModels: Set<String> = ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol"]
 
     /// The `service_tier` values a model accepts, in picker order. Auto and Standard (`default`) always; Fast on every

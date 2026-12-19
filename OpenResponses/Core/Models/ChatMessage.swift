@@ -243,6 +243,12 @@ struct TokenUsage: Codable {
     var output: Int?
     /// Final total tokens reported by API
     var total: Int?
+    /// The part of `cacheWrite` written with the 12-hour lifetime, billed at twice the 30-minute write rate
+    /// (`input_tokens_details.cache_write_tokens_details.ttl_12h_tokens`). 3.3, for `ModelPricing`.
+    var cacheWrite12h: Int? = nil
+    /// The model that answered, as the response names it (3.3). `ModelPricing` needs it to turn the counts into
+    /// dollars; an answer saved before 3.3 has none and shows no cost. Optional, so saved conversations decode.
+    var model: String? = nil
 }
 
 /// Codable models for decoding OpenAI /v1/responses API JSON.
@@ -392,10 +398,23 @@ struct ImageFileContent: Codable {
 struct InputTokenDetails: Decodable {
     let cachedTokens: Int?
     let cacheWriteTokens: Int?
+    /// Writes by lifetime; the two counts sum to `cacheWriteTokens` (prompt caching guide, read 2026-12-19).
+    var cacheWriteDetails: CacheWriteDetails? = nil
+
+    struct CacheWriteDetails: Decodable {
+        let ttl30mTokens: Int?
+        let ttl12hTokens: Int?
+
+        enum CodingKeys: String, CodingKey {
+            case ttl30mTokens = "ttl_30m_tokens"
+            case ttl12hTokens = "ttl_12h_tokens"
+        }
+    }
 
     enum CodingKeys: String, CodingKey {
         case cachedTokens = "cached_tokens"
         case cacheWriteTokens = "cache_write_tokens"
+        case cacheWriteDetails = "cache_write_tokens_details"
     }
 }
 
@@ -830,6 +849,9 @@ struct StreamingResponse: Decodable, CustomStringConvertible {
 
     /// Token usage statistics (only in final response.completed event)
     let usage: StreamingUsage?
+
+    /// The model that answered (a dated snapshot name, such as "gpt-6.2-sol-2026-11-17"). Recorded with the usage.
+    var model: String? = nil
 
     /// Error information when status is "failed"
     let error: StreamingError?

@@ -10,11 +10,18 @@ settings from OpenAI's docs site.
 | GET /models with the user's key | Which models the account can use, and each one's `shutdown_date` | Once per launch (`ChatViewModel.refreshAccountModels`) |
 | The model's page on OpenAI's docs site, `https://developers.openai.com/api/docs/models/<id>.md` | Reasoning efforts, a summary, and whether the Responses API supports it, for a model the built-in list does not name | The first time the account lists the model, again after 7 days, at most 3 pages per launch |
 
-A new general-purpose model that the built-in list does not name yet (since 3.1 the list has `gpt-6.2-sol`, so a later one such as a `gpt-6.3` release) appears at the top of the chat status bar menu and the request
+A new general-purpose model that the built-in list does not name yet (since 3.3 the list has `gpt-6.3-astra`, so a later one such as a `gpt-6.4` release) appears at the top of the chat status bar menu and the request
 settings menu at the next launch after the account lists it. Until its page has been read, its reasoning options start
-at low (GPT-6 Astra and GPT-6.1 Sol reject `none` with HTTP 400), pro mode is on, and async tool calls are on for
-versions after 6.0. A page that says the Responses API does not support the model takes it out of the menus. A page
+at low (GPT-6 Astra and GPT-6.1 Sol reject `none` with HTTP 400), pro mode is on only up to GPT-6.2, and async tool
+calls are on for versions after 6.0. A page that says the Responses API does not support the model takes it out of the menus. A page
 that cannot be read leaves those fallbacks in place until the next try.
+
+Pro mode stopped being assumed for later releases in 3.3. GPT-6.3 Astra (released 2026-12-11) has no pro mode
+("GPT-6.3 Astra doesn't support Pro mode or Ultrafast mode", developers.openai.com/api/docs/guides/latest-model, read
+2026-12-19), and before 3.3 the app had no entry for it, so a preset in pro mode sent `reasoning.mode: "pro"` to it.
+A parameter left out costs a feature; one the model lacks fails the request. A release after 6.2 therefore gets pro
+mode only from a built-in entry (`CurrentModelCatalog.proByVersion`). The GPT-6.3 Astra page also words its efforts
+differently ("For a fixed reasoning effort, choose `low`, ..."), and the parser reads both forms.
 
 A model whose GET /models entry has a `shutdown_date` within 30 days, or past, counts as retired: it leaves the model
 lists, and a preset naming it moves to its replacement.
@@ -34,8 +41,8 @@ privacy policy at https://gunndamental.com/openresponses/privacy/ describes both
 ```json
 {
   "schema": 1,
-  "revision": 2,
-  "updated": "2026-11-20",
+  "revision": 3,
+  "updated": "2026-12-19",
   "notes": "free text",
   "defaultModel": "gpt-6.2-sol",
   "current": [
@@ -52,7 +59,7 @@ privacy policy at https://gunndamental.com/openresponses/privacy/ describes both
 | `schema` | Must be 1. |
 | `revision`, `updated` | Raise and date them with every change. |
 | `defaultModel` | Default for new presets, the API Workbench and onboarding. Existing presets keep their model (Notion Decision row). |
-| `current` | Menu order, top first. `summary` is the line under the name (1 to 80 characters). `reasoningEfforts` lists the values the model page gives, lowest first, from none, minimal, low, medium, high, xhigh, max. `pro` is `reasoning.mode: "pro"`; `asyncTools` is `async: true` on function and custom tools. |
+| `current` | Menu order, top first. `summary` is the line under the name (1 to 80 characters). `reasoningEfforts` lists the values the model page gives, lowest first, from none, minimal, low, medium, high, xhigh, max. `pro` is `reasoning.mode: "pro"` (false for `gpt-6.3-astra`); `asyncTools` is `async: true` on function and custom tools. |
 | `earlier` | Older models listed after the current ones. Their reasoning options come from rules in `CurrentModelCatalog`. |
 | `successors` | Optional. For an `earlier` model whose shutdown OpenAI has announced: where its presets move once the account's GET /models gives a `shutdown_date` within 30 days (the longest matching key wins, so dated snapshots follow it). Added in 3.1 (revision 2). |
 | `retired` | Hidden from every model list. A preset naming one, or a dated snapshot of one, moves to `replacement` (the longest matching entry wins), then to the `successors` entry, then to `defaultModel`. `"pro": true` also switches the preset to `reasoning.mode: "pro"`, as the deprecations page names for gpt-5-pro and o3-pro. |

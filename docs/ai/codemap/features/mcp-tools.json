@@ -4,8 +4,8 @@
   "name": "MCP tool discovery and approval",
   "aliases": ["tool discovery", "tool call approval", "MCP approval", "discovery catalog", "Discover Tools", "Refresh Tools", "Browse Tools & Choose Access", "Approve", "Reject"],
   "purpose": "Discovers available MCP tools via MCPDiscoveryService probe stream and handles tool execution approvals during chat.",
-  "revision": "1a94f49",
-  "verified_on": "2026-12-03",
+  "revision": "72194c6",
+  "verified_on": "2026-12-19",
   "entry_points": ["MCPApprovalView", "ChatViewModel.respondToMCPApproval"],
   "files": [
     {"path": "OpenResponses/Core/Services/MCPDiscoveryService.swift", "role": "primary", "blob": "c01d14ba1238a3b97e5370376b6e7653aa75be11"},
@@ -14,7 +14,7 @@
     {"path": "OpenResponses/Core/Utilities/MCPApprovalUtils.swift", "role": "primary", "blob": "d510b837bcaff6985e206320cc19eb6eda65cbe5"},
     {"path": "OpenResponses/Features/Chat/Views/MCPApprovalView.swift", "role": "primary", "blob": "45fcde7e7e0f9eaed8c7647027bfb012678cf497"},
     {"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel+MCP.swift", "role": "primary", "blob": "9320969b876556c6f511b5e646ca8f19f90679c3"},
-    {"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "role": "shared", "blob": "dff7b5abb4274537d09d3036074bd9dae30da024"},
+    {"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "role": "shared", "blob": "d7449b79905a365c815f9bbc917efd060666bef4"},
     {"path": "OpenResponses/Features/Chat/Components/MessageBubbleView.swift", "role": "shared", "blob": "f18f3f741dd9e713dd68186689a2ba7c52e160f7"},
     {"path": "OpenResponses/Core/Services/OpenAIService.swift", "role": "shared", "blob": "3011d3eabe63d5f3c25de997f77349a99c37ec0a"},
     {"path": "OpenResponses/Core/Services/KeychainService.swift", "role": "shared", "blob": "47d7aa166f319ea809a9eabc1118184b3bf645be"},
@@ -59,7 +59,7 @@
   ],
   "docs": [
     {"path": "docs/mcp-discovery.md", "section": "Implementation", "quote": "Discovery runs from a connection's detail screen through `MCPDiscoveryService`; the remote setup sheet only signs in.", "claim": "Discovery runs from a connection's detail screen; the remote setup sheet only signs in.", "status": "CONFIRMED", "evidence": {"path": "OpenResponses/Features/Settings/Views/MCPConnectionsView.swift", "line": 538, "match": "MCPDiscoveryService.shared.discover("}, "note": "Corrected in the document on 2026-09-28. MCPDiscoverySection.swift (MCPDiscoverySection, MCPToolCatalogView) is still not instantiated anywhere; UNMAPPED.md lists it."},
-    {"path": "docs/mcp-discovery.md", "section": "Implementation", "quote": "and a 32-token output cap on `gpt-6-luna`", "claim": "The discovery probe runs on gpt-6-luna.", "status": "CONFIRMED", "evidence": {"path": "OpenResponses/Core/Models/CurrentModelCatalog.swift", "line": 29, "match": "nonisolated static let utilityModel = \"gpt-6-luna\""}, "note": "Corrected in the document on 2026-09-28."}
+    {"path": "docs/mcp-discovery.md", "section": "Implementation", "quote": "and a 32-token output cap on `gpt-6-luna`", "claim": "The discovery probe runs on gpt-6-luna.", "status": "CONFIRMED", "evidence": {"path": "OpenResponses/Core/Models/CurrentModelCatalog.swift", "line": 31, "match": "nonisolated static let utilityModel = \"gpt-6-luna\""}, "note": "Corrected in the document on 2026-09-28."}
   ],
   "unknowns": ["MCPDiscoverySection.swift declares MCPDiscoverySection, MCPToolCatalogView and MCPDiscoveryViewModel; none is instantiated outside that file (live scan, comments and strings excluded). Discovery is reached through MCPConnectionDetailView in MCPConnectionsView.swift instead.", "MCPApprovalUtils (MCPApprovalUtils.swift line 8) is named only by its declaration and tests (MCPApprovalUtilsTests, StreamingEventDecodingTests); the app's approval path does not call it (codemap.py refs MCPApprovalUtils, confirmed 2026-09-28). ChatViewModel implements its own buildMCPApprovalResponsePayload (ChatViewModel.swift line 3389)."],
   "related": ["mcp-connections"],

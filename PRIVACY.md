@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: 2026-11-23 (v3.1: the share sheet, Shortcuts and the OpenResponses Pro purchase; earlier, v2.8: automatic model-list requests and the MCP sign-in page)
+Last updated: 2026-12-19 (v3.3: the model name saved with each answer for the cost estimate, and the Get Last Answer shortcut; v3.1: the share sheet, Shortcuts and the OpenResponses Pro purchase; earlier, v2.8: automatic model-list requests and the MCP sign-in page)
 
 OpenResponses is a native iOS client for the OpenAI Responses API, built with a local-first design philosophy. We believe that your data belongs on your device. This Privacy Policy details what information is collected, what data stays local, what data is transmitted over the network, and how you retain complete control over your credentials and chat histories.
 
@@ -24,6 +24,8 @@ The following information is persisted within the app’s local sandboxed direct
 5. **Share sheet and New Chat items (from version 3.1):** Text, links, images and files you save from the share sheet, or pass to the "New Chat in OpenResponses" shortcut, are written to an inbox on the device (the App Group `group.Gunndamental.OpenResponses` on iPhone and iPad, the app's own Application Support folder on the Mac) and stay there until the app next comes forward, opens them as an unsent new chat and deletes them from the inbox. Nothing is sent from the share sheet or by New Chat.
 6. **OpenResponses Pro state (from version 3.1):** Whether Pro is unlocked is stored on the device (in the shared container on iPhone and iPad, in the app's own container on the Mac), decided from StoreKit's current entitlements. The purchase itself is handled by Apple; the app never sees payment details.
 7. **Ask Before Switching Models (from version 3.3):** The setting itself, the model IDs from your account's last OpenAI model list (used to tell whether OpenAI still serves a retiring model), and the retiring models you chose to keep using are stored in the app's preferences on the device. They are not sent anywhere.
+8. **Conversation cost (from version 3.3):** Each answer's saved token counts now include the name of the model that produced it. The estimated cost is computed on the device from those counts and a price table built into the app; no price lookup or other request is made for it.
+9. **Get Last Answer shortcut (from version 3.3):** Get Last Answer reads your most recent conversation from the device and returns its last answer to the Shortcuts app; it sends nothing to OpenAI.
 
 ---
 

@@ -4,21 +4,21 @@
   "name": "Batch jobs",
   "aliases": ["Batch Jobs", "Batch API Jobs", "Submit New Batch Job", "Upload JSONL Batch", "Active and Historical Batches", "Save Results", "Save Errors"],
   "purpose": "Manages OpenAI Batch jobs: JSONL input upload, job creation, status polling, cancellation, and download of complete result and error files to disk.",
-  "revision": "1a94f49",
-  "verified_on": "2026-12-03",
+  "revision": "72194c6",
+  "verified_on": "2026-12-19",
   "entry_points": ["SettingsHomeView.batchJobsLink"],
   "files": [
     {"path": "OpenResponses/Core/Services/BatchService.swift", "role": "primary", "blob": "7dd55c48f8bcbc0181096c0dbcf62626d274d2cd"},
     {"path": "OpenResponses/Core/Models/BatchModels.swift", "role": "primary", "blob": "186414fa0bf58843e98d7ddcf18282eff3a4062e"},
     {"path": "OpenResponses/Features/Settings/Views/BatchJobsView.swift", "role": "primary", "blob": "5150e7ebf5d5088490d17e50173c2c45f1ecaa41"},
-    {"path": "OpenResponses/Features/Settings/Views/SettingsHomeView.swift", "role": "shared", "blob": "1525896ae682a54f08707fc890c855430e5bd492"},
+    {"path": "OpenResponses/Features/Settings/Views/SettingsHomeView.swift", "role": "shared", "blob": "4a6f96b05681a8ad855e7c595ff8d8b3241f3e78"},
     {"path": "OpenResponses/Core/Services/OpenAIService.swift", "role": "shared", "blob": "3011d3eabe63d5f3c25de997f77349a99c37ec0a"},
     {"path": "OpenResponses/Core/Services/ResourcePagination.swift", "role": "shared", "blob": "5d478f1f4155dd12568fd28109a3ce3ec71610c2"},
     {"path": "OpenResponsesTests/AppCompletionTests.swift", "role": "test", "blob": "c7027f7046a134f241d6046d55cdf1a291850a55"}
   ],
   "nodes": [
-    {"id": "SettingsHomeView", "kind": "view", "path": "OpenResponses/Features/Settings/Views/SettingsHomeView.swift", "line": 13, "match": "struct SettingsHomeView: View {", "status": "VERIFIED"},
-    {"id": "SettingsHomeView.batchJobsLink", "kind": "entry", "path": "OpenResponses/Features/Settings/Views/SettingsHomeView.swift", "line": 501, "match": "case .batch: BatchJobsView()", "status": "VERIFIED"},
+    {"id": "SettingsHomeView", "kind": "view", "path": "OpenResponses/Features/Settings/Views/SettingsHomeView.swift", "line": 14, "match": "struct SettingsHomeView: View {", "status": "VERIFIED"},
+    {"id": "SettingsHomeView.batchJobsLink", "kind": "entry", "path": "OpenResponses/Features/Settings/Views/SettingsHomeView.swift", "line": 515, "match": "case .batch: BatchJobsView()", "status": "VERIFIED"},
     {"id": "BatchJobsView", "kind": "view", "path": "OpenResponses/Features/Settings/Views/BatchJobsView.swift", "line": 3, "match": "struct BatchJobsView: View {", "status": "VERIFIED"},
     {"id": "BatchJobsView.uploadAndSubmitBatch", "kind": "function", "path": "OpenResponses/Features/Settings/Views/BatchJobsView.swift", "line": 265, "match": "    private func uploadAndSubmitBatch(fileURL: URL) {", "status": "VERIFIED"},
     {"id": "BatchJobsView.downloadResults", "kind": "function", "path": "OpenResponses/Features/Settings/Views/BatchJobsView.swift", "line": 246, "match": "    private func downloadResults(fileId: String, isErrorFile: Bool = false) {", "status": "VERIFIED"},
@@ -45,8 +45,8 @@
     {"id": "test:BatchServiceTests", "kind": "test", "path": "OpenResponsesTests/AppCompletionTests.swift", "line": 267, "match": "    func testBatchDownloadPreservesCompleteErrorFile() async throws {", "status": "VERIFIED"}
   ],
   "edges": [
-    {"from": "SettingsHomeView.batchJobsLink", "type": "calls", "to": "BatchJobsView", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Settings/Views/SettingsHomeView.swift", "line": 501, "match": "case .batch: BatchJobsView()"}]},
-    {"from": "SettingsHomeView", "type": "renders", "to": "BatchJobsView", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Settings/Views/SettingsHomeView.swift", "line": 501, "match": "case .batch: BatchJobsView()"}]},
+    {"from": "SettingsHomeView.batchJobsLink", "type": "calls", "to": "BatchJobsView", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Settings/Views/SettingsHomeView.swift", "line": 515, "match": "case .batch: BatchJobsView()"}]},
+    {"from": "SettingsHomeView", "type": "renders", "to": "BatchJobsView", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Settings/Views/SettingsHomeView.swift", "line": 515, "match": "case .batch: BatchJobsView()"}]},
     {"from": "BatchJobsView", "type": "calls", "to": "BatchJobsView.uploadAndSubmitBatch", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Settings/Views/BatchJobsView.swift", "line": 184, "match": "                    uploadAndSubmitBatch(fileURL: url)"}]},
     {"from": "BatchJobsView", "type": "calls", "to": "BatchJobsView.downloadResults", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Settings/Views/BatchJobsView.swift", "line": 107, "match": "                                        downloadResults(fileId: outputFileId)"}]},
     {"from": "BatchJobsView", "type": "calls", "to": "BatchJobsView.loadJobs", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Settings/Views/BatchJobsView.swift", "line": 152, "match": "        .onAppear { loadJobs() }"}]},

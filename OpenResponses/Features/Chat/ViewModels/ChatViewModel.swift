@@ -6687,6 +6687,8 @@ extension ChatViewModel {
             usageModel.total = usage.totalTokens
             usageModel.cachedInput = usage.inputTokenDetails?.cachedTokens
             usageModel.cacheWrite = usage.inputTokenDetails?.cacheWriteTokens
+            usageModel.cacheWrite12h = usage.inputTokenDetails?.cacheWriteDetails?.ttl12hTokens
+            usageModel.model = response.model ?? activePrompt.openAIModel
             updatedMessage.tokenUsage = usageModel
         }
 

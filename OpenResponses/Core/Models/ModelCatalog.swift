@@ -11,7 +11,7 @@ nonisolated struct ModelCatalog: Codable, Equatable, Sendable {
         let summary: String
         /// `reasoning.effort` values the model accepts, in `ModelCatalog.efforts` order.
         let reasoningEfforts: [String]
-        /// `reasoning.mode: "pro"`.
+        /// `reasoning.mode: "pro"`. False for GPT-6.3 Astra, which does not support it.
         let pro: Bool
         /// `async: true` on function and custom tools.
         let asyncTools: Bool
@@ -99,16 +99,19 @@ nonisolated struct ModelCatalog: Codable, Equatable, Sendable {
 
     /// Reads a model's settings from its docs page, which states them in fixed forms (the GPT-6.1 Sol page on
     /// September 29, 2026): a `> ` summary line under the title, "`reasoning.effort` supports `low`, `medium` (default),
-    /// ..." in the text, and an endpoints table with a "| Responses | `v1/responses` | Supported |" row. Model pages
-    /// do not state pro mode or async tool calls, so those follow the rules for models the list does not name:
-    /// pro for every GPT-5.6 and later general model, async for versions after 6.0.
+    /// ..." in the text, and an endpoints table with a "| Responses | `v1/responses` | Supported |" row. The GPT-6.3
+    /// Astra page (December 19, 2026) words the efforts as "For a fixed [reasoning effort](...), choose `low`,
+    /// `medium`, `high`, `xhigh`, or `max`."; both forms are read. Model pages do not state pro mode or async tool
+    /// calls, so those follow the rules for models the list does not name: pro for general models from GPT-5.6
+    /// through GPT-6.2 (`CurrentModelCatalog.proByVersion`), async for versions after 6.0.
     static func settings(fromDocsPage page: String, id: String, checkedOn day: String) -> DocsPage {
         let text = page.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         guard text.range(of: #"\| Responses \| `v1/responses` \| Supported \|"#, options: .regularExpression) != nil else {
             return text.contains("| Responses |") ? .unsupported : .unreadable
         }
-        guard let sentence = text.range(of: #"`reasoning\.effort` supports [^.]*\."#, options: .regularExpression) else { return .unreadable }
-        // Every other piece between backticks is a code span: `reasoning.effort`, then each value.
+        guard let sentence = text.range(of: #"`reasoning\.effort` supports [^.]*\."#, options: .regularExpression)
+            ?? text.range(of: #"reasoning effort\]\([^)]*\), choose [^.]*\."#, options: .regularExpression) else { return .unreadable }
+        // Every other piece between backticks is a code span: `reasoning.effort` in the first form, then each value.
         let spans = text[sentence].split(separator: "`", omittingEmptySubsequences: false).enumerated()
             .filter { $0.offset % 2 == 1 }.map { String($0.element) }
         let accepted = Self.efforts.filter(spans.contains)
@@ -123,7 +126,7 @@ nonisolated struct ModelCatalog: Codable, Equatable, Sendable {
         }
         let generation = CurrentModelCatalog.generation(id)
         return .model(Model(id: id, summary: summary.isEmpty ? "Current generation model" : summary, reasoningEfforts: accepted,
-                            pro: CurrentModelCatalog.isModern(id),
+                            pro: CurrentModelCatalog.proByVersion(id),
                             asyncTools: generation.map { ($0.major, $0.minor) > (6, 0) } ?? false,
                             released: day))
     }

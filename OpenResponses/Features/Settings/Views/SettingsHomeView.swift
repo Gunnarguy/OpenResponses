@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 #if canImport(UIKit)
 import UIKit
@@ -15,7 +16,12 @@ struct SettingsHomeView: View {
     @StateObject private var promptLibrary = PromptLibrary()
     @Environment(\.dismiss) private var dismiss
 
+    #if DEBUG
+    // An App Store screenshot scene opens Settings on its page; empty without --screenshot-scene.
+    @State private var path: [SettingsPage] = ScreenshotMode.settingsPath
+    #else
     @State private var path: [SettingsPage] = []
+    #endif
     @State private var searchText = ""
     @State private var hasApiKey = false
     @State private var showingPromptLibrary = false
@@ -25,7 +31,9 @@ struct SettingsHomeView: View {
     @State private var resetConfirm = false
     @State private var showingFiles = false
     @ObservedObject private var proStore = ProStore.shared
-    #if os(macOS)
+    #if os(macOS) && DEBUG
+    @State private var macPage: SettingsPage? = ScreenshotMode.macSettingsPage ?? .model
+    #elseif os(macOS)
     @State private var macPage: SettingsPage? = .model
     #endif
 
@@ -204,14 +212,17 @@ struct SettingsHomeView: View {
         Section {
             Button { proStore.message = nil; proStore.paywall = .shortcuts } label: {
                 SettingsRow("OpenResponses Pro", icon: proStore.isPro ? "checkmark.seal.fill" : "sparkles",
-                            tint: proStore.isPro ? .green : .purple, value: proStore.isPro ? "Unlocked" : "Shortcuts, Share")
+                            tint: proStore.isPro ? .green : .purple,
+                            value: proStore.isPro ? "Unlocked" : (proStore.product.map { "\($0.displayPrice) once" } ?? "Shortcuts, Share"))
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("settings.pro")
+            // The price in the row comes from the App Store; until it arrives the row keeps its earlier text.
+            .task { await proStore.loadProduct() }
         } footer: {
             Text(proStore.isPro
-                 ? "Shortcuts and Siri, the share sheet and the 12-hour prompt cache are unlocked on this Apple Account."
-                 : "A one-time purchase for Shortcuts and Siri, the share sheet and the 12-hour prompt cache. Everything else stays free.")
+                 ? "Shortcuts and Siri, the share sheet, the 12-hour prompt cache and conversation cost are unlocked on this Apple Account."
+                 : "A one-time purchase for Shortcuts and Siri, the share sheet, the 12-hour prompt cache and conversation cost. Everything that's free today stays free.")
         }
     }
 
@@ -269,7 +280,7 @@ struct SettingsHomeView: View {
     }
 
     /// Pages that open as a sheet rather than in the detail column.
-    private static let macSheetPages: Set<SettingsPage> = [.voice, .about, .promptLibrary, .files]
+    private static let macSheetPages: Set<SettingsPage> = [.voice, .about, .promptLibrary, .files, .pro]
 
     @ViewBuilder
     private var macSidebarRows: some View {
@@ -448,6 +459,9 @@ struct SettingsHomeView: View {
         case .about: showingAbout = true
         case .promptLibrary: showingPromptLibrary = true
         case .files: showingFiles = true
+        case .pro:
+            proStore.message = nil
+            proStore.paywall = .shortcuts
         default:
             #if os(macOS)
             macPage = page
@@ -502,7 +516,7 @@ struct SettingsHomeView: View {
         case .developer: AdvancedTab().navigationTitle("Request Options")
         case .privacy: PrivacyPage()
         case .textSize: TextSizeSettingsView()
-        case .voice, .about, .promptLibrary, .files: EmptyView()
+        case .voice, .about, .promptLibrary, .files, .pro: EmptyView()
         }
     }
 }
@@ -514,6 +528,8 @@ enum SettingsPage: Hashable {
     case promptLibrary
     case workbench, decisions, batch, developer
     case privacy, textSize, about
+    /// OpenResponses Pro: not a page, the Pro sheet. Listed so search can open it (3.3).
+    case pro
 }
 
 /// A Settings row: colored icon tile, name, and the current value in gray on the right.
@@ -607,14 +623,21 @@ struct SettingsSearchIndex {
         let words = query.lowercased().split(whereSeparator: \.isWhitespace).map(String.init)
         guard !words.isEmpty else { return [] }
         #if os(macOS)
-        // The Mac has no Text Size page (Mac apps follow the system's text size).
-        let entries = entries.filter { $0.page != .textSize }
+        // The Mac has no Text Size page (Mac apps follow the system's text size) and no share extension.
+        let entries = entries.filter { $0.page != .textSize && $0.title != "Share Sheet" }
         #endif
         return entries.filter { entry in
             let haystack = (entry.title + " " + entry.location + " " + entry.keywords).lowercased()
             return words.allSatisfy { haystack.contains($0) }
         }
     }
+
+    /// A Mac has no Action button, so its search does not offer one.
+    #if os(macOS)
+    private static let actionButtonKeyword = ""
+    #else
+    private static let actionButtonKeyword = " action button"
+    #endif
 
     static let entries: [Entry] = [
         Entry(title: "OpenAI API Key", location: "API Key", page: .account, keywords: "key sk token account sign"),
@@ -668,6 +691,11 @@ struct SettingsSearchIndex {
         Entry(title: "Data Sharing Consent", location: "Privacy & Safety", page: .privacy, keywords: "consent privacy policy sharing"),
         Entry(title: "Safety Identifier and Prompt Cache Key", location: "Privacy & Safety", page: .privacy, keywords: "cache identity safety identifier"),
         Entry(title: "About and Licenses", location: "About", page: .about, keywords: "version licenses rate review"),
+        Entry(title: "OpenResponses Pro", location: "OpenResponses Pro", page: .pro, keywords: "purchase buy unlock restore upgrade price one-time in-app"),
+        Entry(title: "Siri", location: "OpenResponses Pro", page: .pro, keywords: "voice ask spotlight" + actionButtonKeyword),
+        Entry(title: "Shortcuts", location: "OpenResponses Pro", page: .pro, keywords: "shortcut automation ask last answer new chat" + actionButtonKeyword),
+        Entry(title: "Share Sheet", location: "OpenResponses Pro", page: .pro, keywords: "share extension send from other apps"),
+        Entry(title: "Conversation Cost", location: "OpenResponses Pro", page: .pro, keywords: "cost dollars price estimate spend tokens money"),
     ]
 }
 
@@ -1930,7 +1958,7 @@ private struct AdvancedTab: View {
 
     private var speedAndCostFooter: String {
         let model = viewModel.activePrompt.openAIModel
-        var lines = ["Flex costs less and may queue. Fast and Ultrafast answer sooner at a higher price. GPT-6.2 models have no Flex; Ultrafast is on GPT-6.2 Astra and Sol, GPT-6 Astra and GPT-6.1 Sol."]
+        var lines = ["Flex costs less and may queue. Fast and Ultrafast answer sooner at a higher price. GPT-6.2 and later models have no Flex; Ultrafast is on GPT-6.2 Astra and Sol, GPT-6 Astra and GPT-6.1 Sol, and not on GPT-6.3 Astra."]
         if !savedTierIsOffered {
             lines.append("\(tierLabel(viewModel.activePrompt.serviceTier).replacingOccurrences(of: " · not on this model", with: "")) isn't offered on \(model), so requests leave the tier out and OpenAI uses Auto.")
         }

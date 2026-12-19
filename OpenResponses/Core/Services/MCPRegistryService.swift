@@ -5,6 +5,10 @@ import Foundation
 enum MCPRegistryService {
     struct Page { let providers: [MCPProvider]; let nextCursor: String? }
     static func search(_ query: String, cursor: String? = nil) async throws -> Page {
+        #if DEBUG
+        // A screenshot launch (--screenshot) makes no request: the registry section stays on its loading row.
+        if ScreenshotMode.isEnabled { try await Task.sleep(for: .seconds(86_400)) }
+        #endif
         var components = URLComponents(string: "https://registry.modelcontextprotocol.io/v0.1/servers")!
         // With no search term the registry lists every server, a page at a time (checked 2026-11-19).
         components.queryItems = [URLQueryItem(name: "limit", value: "100"), URLQueryItem(name: "version", value: "latest")]

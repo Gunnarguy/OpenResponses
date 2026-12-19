@@ -30,6 +30,10 @@ final class ShareViewController: UIViewController {
         ])
         host.didMove(toParent: self)
 
+        // Locked (3.3): leave a note for the app, so it opens on the Pro sheet instead of leaving the person to look
+        // for it in Settings. The app reads it in ContentView.showPendingPaywall, and skips it if Pro is unlocked.
+        if !model.isUnlocked { ProAccess.requestPaywall(.shareSheet) }
+
         let items = (extensionContext?.inputItems as? [NSExtensionItem]) ?? []
         Task { await model.load(items) }
     }

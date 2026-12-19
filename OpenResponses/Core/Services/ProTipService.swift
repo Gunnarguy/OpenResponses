@@ -68,12 +68,12 @@ final class ProTipService: ObservableObject {
     /// in the Shortcuts app (docs/share-shortcuts-mac.md), so it names that only.
     nonisolated static func text(price: String?) -> String {
         #if os(macOS)
-        let what = "Ask OpenResponses from the Shortcuts app"
+        let what = "Ask from the Shortcuts app."
         #else
-        let what = "Ask OpenResponses from Siri, or share into it from any app"
+        let what = "Ask from Siri or the Action button, or share into a chat from any app."
         #endif
-        if let price { return "\(what) with OpenResponses Pro, \(price) once." }
-        return "\(what) with OpenResponses Pro, a one-time purchase."
+        if let price { return "\(what) That's OpenResponses Pro, \(price) once." }
+        return "\(what) That's OpenResponses Pro, a one-time purchase."
     }
 
     nonisolated static var runningUnderTests: Bool {
