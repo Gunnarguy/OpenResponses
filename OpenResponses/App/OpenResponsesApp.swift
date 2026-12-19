@@ -23,11 +23,27 @@ struct OpenResponsesApp: App {
         KeychainService.shared.migrateApiKeyFromUserDefaults()
     }
 
+    #if DEBUG
+    /// `-uiTest.colorScheme dark` or `light` from a UI test; nil (follow the system) otherwise.
+    private static var uiTestColorScheme: ColorScheme? {
+        switch UserDefaults.standard.string(forKey: "uiTest.colorScheme") {
+        case "dark": return .dark
+        case "light": return .light
+        default: return nil
+        }
+    }
+    #endif
+
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .environmentObject(chatViewModel)
                 .appTextSize()
+                #if DEBUG
+                // UI tests pass `-uiTest.colorScheme dark` to audit dark mode: setting XCUIDevice.appearance changed
+                // nothing on screen on iOS 27 simulators (Xcode Cloud runs 66 and 67, 2026-12-19). nil follows the system.
+                .preferredColorScheme(Self.uiTestColorScheme)
+                #endif
                 .onChange(of: scenePhase) { _, phase in
                     guard phase != .active else { return }
                     #if os(macOS)

@@ -193,8 +193,13 @@ struct MessageBubbleView: View {
                     Label("Delete", systemImage: "trash")
                 }
             }
-            .accessibilityElement(children: .combine)
+            // A user bubble is one element: its label reads the whole message, and Copy is an action. With
+            // `.combine` the bubble became a button that still exposed its text as a child, and the audit judged
+            // that white text as if on the white chat background (Xcode Cloud run 66, 2026-12-19), though the
+            // pixels are white on #0066D6 (5.4:1). Assistant bubbles keep `.combine` so links and tools stay reachable.
+            .accessibilityElement(children: message.role == .user ? .ignore : .combine)
             .accessibilityLabel(accessibilityLabel(for: message))
+            .accessibilityAction(named: Text("Copy message")) { copyToClipboard(message.text ?? "") }
             .accessibilityHint(accessibilityHint(for: message.role))
 
             if message.role == .user {
@@ -208,6 +213,11 @@ struct MessageBubbleView: View {
 
     // MARK: - Bubble Quick Actions
 
+    private var isUser: Bool { message.role == .user }
+    /// `.secondary` reads well on the gray assistant bubble but not on the blue user bubble.
+    private var quickActionColor: Color { isUser ? .onUserBubble : .secondary }
+    private var quickActionFill: Color { isUser ? Color.white.opacity(0.18) : Color.secondary.opacity(0.12) }
+
     @ViewBuilder
     private func bubbleQuickActions(text: String) -> some View {
         HStack(spacing: 10) {
@@ -220,10 +230,10 @@ struct MessageBubbleView: View {
             } label: {
                 Image(systemName: showCopied ? "checkmark" : "doc.on.doc")
                     .font(.caption2)
-                    .foregroundColor(showCopied ? .green : .secondary)
+                    .foregroundColor(showCopied ? (isUser ? Color.onUserBubble : .green) : quickActionColor)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
-                    .background(Color.secondary.opacity(0.12))
+                    .background(quickActionFill)
                     .clipShape(Capsule())
                     .accessibilityLabel(Text(showCopied ? "Copied" : "Copy message"))
             }
@@ -232,10 +242,10 @@ struct MessageBubbleView: View {
             ShareLink(item: text) {
                 Image(systemName: "square.and.arrow.up")
                     .font(.caption2)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(quickActionColor)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
-                    .background(Color.secondary.opacity(0.12))
+                    .background(quickActionFill)
                     .clipShape(Capsule())
                     .accessibilityLabel(Text("Share message"))
             }
@@ -266,10 +276,10 @@ struct MessageBubbleView: View {
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.caption2)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(quickActionColor)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
-                    .background(Color.secondary.opacity(0.12))
+                    .background(quickActionFill)
                     .clipShape(Capsule())
                     .accessibilityLabel(Text("More actions"))
             }
@@ -286,7 +296,7 @@ struct MessageBubbleView: View {
     private func backgroundColor(for role: ChatMessage.Role) -> Color {
         switch role {
         case .user:
-            return Color.accentColor.opacity(0.8)  // user bubble in accent color (slightly transparent)
+            return Color.userBubbleBackground  // solid, so white text keeps AA contrast in both appearances
         case .assistant:
             return Color.gray.opacity(0.2)         // assistant bubble in light gray
         case .system:

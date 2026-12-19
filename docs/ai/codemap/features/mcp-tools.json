@@ -4,7 +4,7 @@
   "name": "MCP tool discovery and approval",
   "aliases": ["tool discovery", "tool call approval", "MCP approval", "discovery catalog", "Discover Tools", "Refresh Tools", "Browse Tools & Choose Access", "Approve", "Reject"],
   "purpose": "Discovers available MCP tools via MCPDiscoveryService probe stream and handles tool execution approvals during chat.",
-  "revision": "72194c6",
+  "revision": "174c456",
   "verified_on": "2026-12-19",
   "entry_points": ["MCPApprovalView", "ChatViewModel.respondToMCPApproval"],
   "files": [
@@ -15,7 +15,7 @@
     {"path": "OpenResponses/Features/Chat/Views/MCPApprovalView.swift", "role": "primary", "blob": "45fcde7e7e0f9eaed8c7647027bfb012678cf497"},
     {"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel+MCP.swift", "role": "primary", "blob": "9320969b876556c6f511b5e646ca8f19f90679c3"},
     {"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "role": "shared", "blob": "d7449b79905a365c815f9bbc917efd060666bef4"},
-    {"path": "OpenResponses/Features/Chat/Components/MessageBubbleView.swift", "role": "shared", "blob": "f18f3f741dd9e713dd68186689a2ba7c52e160f7"},
+    {"path": "OpenResponses/Features/Chat/Components/MessageBubbleView.swift", "role": "shared", "blob": "8a7d040fe07025f225b1772b40d882a123712de6"},
     {"path": "OpenResponses/Core/Services/OpenAIService.swift", "role": "shared", "blob": "3011d3eabe63d5f3c25de997f77349a99c37ec0a"},
     {"path": "OpenResponses/Core/Services/KeychainService.swift", "role": "shared", "blob": "47d7aa166f319ea809a9eabc1118184b3bf645be"},
     {"path": "OpenResponsesTests/MCPApprovalUtilsTests.swift", "role": "test", "blob": "dd62e7cf79f77a250aa7c6bd02de55b493df1915"},

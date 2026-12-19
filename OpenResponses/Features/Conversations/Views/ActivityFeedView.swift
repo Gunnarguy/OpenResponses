@@ -93,10 +93,13 @@ struct ActivityToggleButton: View {
                 Text("Details")
             }
             .font(.caption)
+            .foregroundStyle(Color.accessibleTint) // the system blue measured 3.25:1 on this material
             .padding(.horizontal, 10)
             .frame(minHeight: 44) // Apple's minimum tap target
-            // The chat scrolls under this button; the capsule keeps it from sitting on message text.
-            .background(.regularMaterial, in: Capsule())
+            // The chat scrolls under this button; the capsule keeps it from sitting on message text. Solid, not
+            // .regularMaterial: on the translucent material the audit failed the text on contrast in Xcode Cloud
+            // runs 66 to 68 (iOS 27.3) though its pixels measure 5.5:1.
+            .background(Color.chipBackground, in: Capsule())
             .contentShape(Capsule())
         }
         .buttonStyle(.borderless)

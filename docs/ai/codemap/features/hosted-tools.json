@@ -4,7 +4,7 @@
   "name": "Hosted Tools",
   "aliases": ["OpenAI-hosted tools", "web search", "file search", "code interpreter", "image generation", "hosted shell", "tool search", "Web Search", "File Search", "Code Interpreter", "Image Generation", "Hosted shell", "Load tools on demand"],
   "purpose": "Manages configuration and presentation of OpenAI-hosted tools including web search, file search, code interpreter, image generation, hosted shell, and tool search.",
-  "revision": "72194c6",
+  "revision": "174c456",
   "verified_on": "2026-12-19",
   "entry_points": ["SettingsHomeView", "CodeRunningToolsSection"],
   "files": [
@@ -12,7 +12,7 @@
     {"path": "OpenResponses/Features/Chat/Components/ImageSuggestionView.swift", "role": "primary", "blob": "b40ab5455050e1243050ebc42c8862d5d85ef5c6"},
     {"path": "OpenResponses/Features/Settings/Views/SettingsHomeView.swift", "role": "shared", "blob": "4a6f96b05681a8ad855e7c595ff8d8b3241f3e78"},
     {"path": "OpenResponses/Features/Settings/Views/ModernResponseSettings.swift", "role": "shared", "blob": "206b58a8f4eabae11e3cef29b746bc8474a71f4a"},
-    {"path": "OpenResponses/Features/Chat/Components/MessageBubbleView.swift", "role": "shared", "blob": "f18f3f741dd9e713dd68186689a2ba7c52e160f7"},
+    {"path": "OpenResponses/Features/Chat/Components/MessageBubbleView.swift", "role": "shared", "blob": "8a7d040fe07025f225b1772b40d882a123712de6"},
     {"path": "OpenResponses/Features/Compatibility/ModelCompatibilityView.swift", "role": "shared", "blob": "02b2903cf2a1e11cff16b8d377c4fb410748c200"},
     {"path": "OpenResponses/Features/Chat/Components/ToolTimelineView.swift", "role": "shared", "blob": "d0ca4b047faff3ea44bf47fcc38d8fc0eaab5ae0"},
     {"path": "OpenResponses/Features/Chat/Components/EnhancedImageView.swift", "role": "shared", "blob": "56e1ecb4286e5b096d6721450d66d443103d5c68"},
