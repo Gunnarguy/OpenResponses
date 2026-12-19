@@ -1,5 +1,5 @@
-"""Replace the App Store screenshots of the iOS version release.py points at (2026-12-19).  Run through `zsh -ic`
-from this folder.
+"""Replace the App Store screenshots of the version release.py points at (2026-12-19); add --mac for the macOS
+version (its folder is APP_DESKTOP).  Run through `zsh -ic` from this folder.
 
   state                              every screenshot set: display type, count, delivery states
   backup DIR                         download the current screenshots (imageAsset templateUrl) into DIR
@@ -14,9 +14,10 @@ import hashlib, os, re, sys, time, urllib.request
 sys.path.insert(0, sys.path[0])
 from asc import call
 
-VERSION = re.search(r'else "([0-9a-f-]{36})"', open(os.path.join(sys.path[0], "release.py")).read()).group(1)
+MAC_ID, IOS_ID = re.search(r'VERSION = "([0-9a-f-]{36})" if MAC else "([0-9a-f-]{36})"', open(os.path.join(sys.path[0], "release.py")).read()).groups()
+VERSION = MAC_ID if "--mac" in sys.argv else IOS_ID
 go = "--go" in sys.argv
-args = [a for a in sys.argv[1:] if a != "--go"]
+args = [a for a in sys.argv[1:] if a not in ("--go", "--mac")]
 
 
 def sets():
