@@ -55,8 +55,20 @@ final class OpenResponsesUITests: XCTestCase {
             let warning = issue.compactDescription.localizedCaseInsensitiveContains("nearly passed")
             let quirk = self.knownLabelFrameQuirks.contains(label)
             print("AUDIT [\(screen)]\(systemChrome ? " (navigation bar)" : warning ? " (warning)" : quirk ? " (known quirk)" : "") \(issue.compactDescription): \(element)")
+            print("AUDIT DETAIL [\(screen)] \(issue.detailedDescription)")
             if !systemChrome && !warning && !quirk { issues.append("[\(screen)] \(issue.compactDescription): \(element)") }
             return true
+        }
+        if !issues.isEmpty {
+            // What the audit saw, so a failure can be checked against the pixels it sampled.
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "audit failure, \(screen)"
+            shot.lifetime = .keepAlways
+            add(shot)
+            let tree = XCTAttachment(string: app.debugDescription)
+            tree.name = "audit failure hierarchy, \(screen)"
+            tree.lifetime = .keepAlways
+            add(tree)
         }
         XCTAssertTrue(issues.isEmpty, "\(issues.count) accessibility issues:\n" + issues.joined(separator: "\n"))
     }
@@ -92,11 +104,40 @@ final class OpenResponsesUITests: XCTestCase {
 
     func testExploreModeAnswersAMessage() throws {
         let app = launch()
+        sendTestMessage(app)
+    }
+
+    /// Types and sends "Hello from the UI test" and waits for the user's bubble to appear.
+    private func sendTestMessage(_ app: XCUIApplication) {
         let input = app.textViews["chatInputTextField"].exists ? app.textViews["chatInputTextField"] : app.textFields["chatInputTextField"]
         input.tap()
         input.typeText("Hello from the UI test")
         app.buttons["sendMessageButton"].tap()
         XCTAssertTrue(app.staticTexts["Hello from the UI test"].waitForExistence(timeout: 10), "the sent message is not shown")
+    }
+
+    /// The chat audit above runs on an empty chat. On 2026-12-18 (iOS 27.0, iPhone 17 simulator) the audit failed
+    /// contrast on a sent user bubble, white text on `Color.accentColor.opacity(0.8)` (3.05:1 in light mode). This
+    /// audits the chat with the user's bubble and Explore's answer on screen, in both appearances.
+    func testChatWithASentMessagePassesTheAccessibilityAuditInLightAndDarkMode() throws {
+        let device = XCUIDevice.shared
+        let original = device.appearance
+        defer { device.appearance = original }
+        for appearance in [XCUIDevice.Appearance.light, .dark] {
+            device.appearance = appearance
+            let app = launch()
+            device.appearance = appearance
+            sleep(1)
+            print("APPEARANCE set=\(appearance.rawValue) now=\(device.appearance.rawValue)")
+            sendTestMessage(app)
+            // Audit after Explore's answer has finished; frames that are still streaming read as clipped text.
+            let stop = app.buttons["stopStreamingButton"]
+            expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: stop)
+            waitForExpectations(timeout: 20)
+            sleep(1) // the list can still be scrolling to the newest message
+            try audit(app, screen: "chat with a sent message, \(appearance == .dark ? "dark" : "light")")
+            app.terminate()
+        }
     }
 
     /// Regression (reported on a device 2026-09-28): the Voice row in Settings opened its sheet, and within seconds

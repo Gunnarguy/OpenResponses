@@ -101,6 +101,16 @@ extension Color {
     })
     #endif
 
+    /// The user's sent-message bubble: one solid blue in both appearances, so white text measures 5.4:1 whatever
+    /// is behind the bubble. The earlier `Color.accentColor.opacity(0.8)` let the white chat background show
+    /// through in light mode (about #3395FF, 3.05:1, which the accessibility audit failed on 2026-12-18); in
+    /// dark mode it showed as about #086ACC, which this color matches closely.
+    static let userBubbleBackground = Color(red: 0, green: 0x66 / 255, blue: 0xD6 / 255)
+
+    /// Icons and controls drawn on `userBubbleBackground` (the copy, share and more buttons). `.secondary` on that
+    /// blue measures under 2:1.
+    static let onUserBubble = Color.white.opacity(0.9)
+
     /// Returns a color that is appropriate for text on top of the given background color.
     /// - Parameter backgroundColor: The background color.
     /// - Returns: A text color with good contrast against the background.
