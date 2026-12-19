@@ -58,6 +58,10 @@ class AppContainer {
     /// - Returns: A fully configured `ChatViewModel`.
     @MainActor
     func makeChatViewModel() -> ChatViewModel {
+        #if DEBUG
+        // App Store screenshot scenes: a staged chat in a temporary folder; nil without --screenshot.
+        if let staged = ScreenshotMode.makeChatViewModel(computerService: computerService) { return staged }
+        #endif
         return ChatViewModel(api: openAIService, computerService: computerService)
     }
 }

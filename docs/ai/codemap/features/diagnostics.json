@@ -4,7 +4,7 @@
   "name": "Diagnostics",
   "aliases": ["Request Inspector", "Activity Feed", "Debug Console", "API Inspector", "API Request Preview", "Validation Warnings"],
   "purpose": "Diagnostics: logging and credential/URL redaction, in-app analytics records, live activity feed, request payload inspection, and debug console.",
-  "revision": "95bdafd",
+  "revision": "174c456",
   "verified_on": "2026-12-19",
   "entry_points": ["RequestInspectorView", "ActivityFeedView"],
   "files": [
@@ -14,7 +14,7 @@
     {"path": "OpenResponses/Features/DebugTools/Views/APIInspectorView.swift", "role": "primary", "blob": "09718d92dfcc90dea1e4c6123aa2aebfe8170b04"},
     {"path": "OpenResponses/Features/Chat/Components/RequestInspectorView.swift", "role": "primary", "blob": "dc5a25a54d64e9fefe72c0e2b13166c7f7c9cade"},
     {"path": "OpenResponses/Features/Conversations/Views/ActivityFeedView.swift", "role": "primary", "blob": "38dd9065a73d4f72613f6c93d67ba9e48d4ef532"},
-    {"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "role": "primary", "blob": "dff7b5abb4274537d09d3036074bd9dae30da024"},
+    {"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "role": "primary", "blob": "d7449b79905a365c815f9bbc917efd060666bef4"},
     {"path": "OpenResponsesTests/AppLoggerTests.swift", "role": "test", "blob": "24f9d38c628f8ed71d0d8986dac68ce77d890a81"},
     {"path": "OpenResponsesTests/URLRedactionTests.swift", "role": "test", "blob": "a266d28248dc860e3c833a74b6e8250a6ae5d7a5"}
   ],
@@ -96,7 +96,7 @@
       {"from": "AppLogger", "type": "tested_by", "to": "test:AppLoggerTests", "status": "INFERRED", "evidence": [{"path": "OpenResponsesTests/AppLoggerTests.swift", "line": 29, "match": "AppLogger.logOpenAIRequest(url: url, method: \"POST\", headers: headers, body: nil)"}]},
       {"from": "ConsoleLogger", "type": "tested_by", "to": "test:AppLoggerTests", "status": "INFERRED", "evidence": [{"path": "OpenResponsesTests/AppLoggerTests.swift", "line": 15, "match": "ConsoleLogger.shared.logs.removeAll()"}]},
       {"from": "ChatViewModel", "type": "tested_by", "to": "test:ChatViewModelLifecycleTests", "status": "INFERRED", "evidence": [{"path": "OpenResponsesTests/ChatViewModelLifecycleTests.swift", "line": 509, "match": ") -> ChatViewModel {"}]},
-      {"from": "ChatViewModel", "type": "tested_by", "to": "test:OpenAIServiceTests", "status": "INFERRED", "evidence": [{"path": "OpenResponsesTests/OpenAIServiceTests.swift", "line": 1395, "match": "let model = ChatViewModel(storageService: ConversationStorageService(storageURL: directory), startBackgroundWork: false)"}]},
+      {"from": "ChatViewModel", "type": "tested_by", "to": "test:OpenAIServiceTests", "status": "INFERRED", "evidence": [{"path": "OpenResponsesTests/OpenAIServiceTests.swift", "line": 1454, "match": "let model = ChatViewModel(storageService: ConversationStorageService(storageURL: directory), startBackgroundWork: false)"}]},
       {"from": "ChatViewModel", "type": "tested_by", "to": "test:OpenResponsesTests", "status": "INFERRED", "evidence": [{"path": "OpenResponsesTests/OpenResponsesTests.swift", "line": 411, "match": "let viewModel = ChatViewModel("}]},
       {"from": "ChatViewModel", "type": "tested_by", "to": "test:RealtimeAudioPipelineTests", "status": "INFERRED", "evidence": [{"path": "OpenResponsesTests/StreamingEventDecodingTests.swift", "line": 708, "match": "let vm = ChatViewModel()"}]},
       {"from": "ChatViewModel", "type": "tested_by", "to": "test:StreamingTerminationTests", "status": "INFERRED", "evidence": [{"path": "OpenResponsesTests/StreamingTerminationTests.swift", "line": 8, "match": "let viewModel = ChatViewModel()"}]},

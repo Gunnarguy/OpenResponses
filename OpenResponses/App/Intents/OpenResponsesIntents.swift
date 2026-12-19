@@ -10,6 +10,7 @@ import UniformTypeIdentifiers
 // Ask OpenResponses sends one question with a saved preset (or the current settings) and returns
 // the answer as text, without opening the app. New Chat opens the app on an empty chat with text and
 // files already in place, through the same inbox the share sheet uses (`SharedInbox`).
+// 3.3 adds Get Last Answer (the newest conversation's last answer, read from this device, no request).
 
 // MARK: - Presets as Shortcuts parameters
 
@@ -122,16 +123,62 @@ struct AskOpenResponsesIntent: AppIntent {
     }
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
-        // Shortcuts are part of OpenResponses Pro (3.1). The message says how to unlock it, so the shortcut never
-        // fails without a reason.
-        guard await ProStore.checkUnlocked() else { throw ShortcutError(ProAccess.Feature.shortcuts.lockedMessage) }
+        try await ShortcutAsk.requirePro()
         let answer = try await ShortcutAsk.run(question: question, presetID: preset?.id, attachment: attachment)
+        return .result(value: answer, dialog: "\(answer)")
+    }
+}
+
+// MARK: - Get Last Answer (3.3)
+
+struct GetLastAnswerIntent: AppIntent {
+    static var title: LocalizedStringResource { "Get Last Answer" }
+    static var description: IntentDescription {
+        IntentDescription(
+            "Returns the last answer of your most recent OpenResponses conversation as text. It is read from this device; nothing is sent to OpenAI.",
+            categoryName: "Chat"
+        )
+    }
+    // The answer is read from saved chats, so it must not be read out on a locked device (Apple's IntentAuthenticationPolicy reference, read 2026-12-19: `.alwaysAllowed` runs "including when the device is locked").
+    static var authenticationPolicy: IntentAuthenticationPolicy { .requiresAuthentication }
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
+        try await ShortcutAsk.requirePro()
+        // The app saves a conversation a moment after it changes; write what is waiting before reading.
+        await ConversationStorageService.shared.flushPendingSaves()
+        let conversations = (try? ConversationStorageService.shared.loadConversations()) ?? []
+        guard let answer = ShortcutAsk.lastAnswer(in: conversations) else {
+            throw ShortcutError("No answer yet. Send a message in OpenResponses first.")
+        }
         return .result(value: answer, dialog: "\(answer)")
     }
 }
 
 /// The request an Ask shortcut makes, kept apart from the intent so a test can run it.
 enum ShortcutAsk {
+    /// Shortcuts are part of OpenResponses Pro (3.1). The message says why the shortcut stopped, and the Pro
+    /// sheet is queued (3.3), so it is what the app shows when the person opens it; before, the message sent
+    /// them to Settings to find it.
+    @MainActor
+    static func requirePro() async throws {
+        guard await ProStore.checkUnlocked() else {
+            ProAccess.requestPaywall(.shortcuts)
+            NotificationCenter.default.post(name: .sharedInboxDidChange, object: nil)
+            throw ShortcutError(ProAccess.Feature.shortcuts.lockedMessage)
+        }
+    }
+
+    /// The last answer with text in the most recently changed conversation that has one; nil when there is none.
+    nonisolated static func lastAnswer(in conversations: [Conversation]) -> String? {
+        for conversation in conversations.sorted(by: { $0.lastModified > $1.lastModified }) {
+            for message in conversation.messages.reversed() where message.role == .assistant {
+                if let text = message.text?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty { return text }
+            }
+        }
+        return nil
+    }
+
     @MainActor
     static func run(
         question: String,
@@ -286,6 +333,15 @@ struct OpenResponsesShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "New Chat",
             systemImageName: "square.and.pencil"
+        )
+        AppShortcut(
+            intent: GetLastAnswerIntent(),
+            phrases: [
+                "Get the last answer from \(.applicationName)",
+                "Last answer in \(.applicationName)"
+            ],
+            shortTitle: "Last Answer",
+            systemImageName: "text.bubble"
         )
     }
 }

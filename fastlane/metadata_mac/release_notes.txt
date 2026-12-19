@@ -6,4 +6,8 @@ From there you can switch and send, switch without sending, keep using the old m
 
 It's off by default, so nothing changes unless you turn it on.
 
+GPT-6.3 Astra.
+OpenAI's newest model is in the model menu.  It doesn't take pro reasoning or Ultrafast, so the app leaves those out of its requests.
+OpenResponses Pro.
+Pro now shows an estimated cost in dollars for each answer and each conversation, worked out from OpenAI's published prices, and adds a Get Last Answer shortcut.  If you run a shortcut without Pro, the Pro page is waiting the next time you open the app.  Everything that was free is still free.
 Thanks to the person who asked about this by email.

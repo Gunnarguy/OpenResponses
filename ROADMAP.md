@@ -9,6 +9,7 @@
 
 ## 3.3 (in development)
 
+- [x] GPT-6.3 Astra in the model list, with no pro mode or Ultrafast sent to it (CHANGELOG 3.3; OpenAI docs read 2026-12-19).
 - [x] Ask Before Switching Models: a retiring model stays until the user keeps it, switches or cancels; the send waits with the draft in the box (CHANGELOG 3.3; asked for by a user by email, 2026-12-03).
 - [ ] The alert, Keep Using and the held draft seen on an iPhone and on the Mac.
 

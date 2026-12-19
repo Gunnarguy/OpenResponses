@@ -57,7 +57,11 @@ enum ModelLock {
     }
 
     static func formattedDate(_ date: Date) -> String {
-        date.formatted(date: .long, time: .omitted)
+        // OpenAI publishes a shutdown day, parsed as midnight UTC. Formatting it in the device's time zone showed the day
+        // before west of UTC ("January 13" for 2027-01-14 in Pacific time, seen 2026-12-19), so the day is read in UTC.
+        var style = Date.FormatStyle(date: .long, time: .omitted)
+        style.timeZone = TimeZone(identifier: "UTC") ?? .gmt
+        return date.formatted(style)
     }
 }
 

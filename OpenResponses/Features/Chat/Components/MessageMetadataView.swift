@@ -11,6 +11,7 @@ import SwiftUI
 struct MessageMetadataView: View {
     let message: ChatMessage
     @State private var showCopied: Bool = false
+    @ObservedObject private var proStore = ProStore.shared
     
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -70,6 +71,11 @@ struct MessageMetadataView: View {
                         }
                     }
                 }
+                // Estimated cost in dollars (3.3, OpenResponses Pro). Nothing for a model without a price or an
+                // answer without final counts; the token counts above stay free.
+                if let cost = ModelPricing.cost(of: usage) {
+                    costRow(cost)
+                }
             }
             
             // File IDs from artifacts (for code interpreter outputs)
@@ -108,6 +114,52 @@ struct MessageMetadataView: View {
     }
     
     // MARK: - Helpers
+
+    /// With Pro, the estimate. Without it, the same row locked; it opens the Pro sheet.
+    @ViewBuilder
+    private func costRow(_ cost: Double) -> some View {
+        if proStore.isPro {
+            HStack(spacing: 4) {
+                Text("Estimated cost")
+                    .font(.caption2)
+                    .foregroundStyle(Color.accessibleSecondaryText)
+                Text(ModelPricing.format(cost))
+                    .font(.system(.caption2, design: .monospaced))
+                    .foregroundStyle(.primary)
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(Color.secondary.opacity(0.1))
+            .clipShape(RoundedRectangle(cornerRadius: 4))
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Estimated cost \(ModelPricing.format(cost))")
+            .accessibilityHint(ModelPricing.footnote)
+            .help(ModelPricing.footnote)
+        } else {
+            Button {
+                proStore.showPaywall(.conversationCost)
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "lock.fill")
+                        .font(.caption2)
+                        .accessibilityHidden(true)
+                    Text("Estimated cost · Pro")
+                        .font(.caption2)
+                }
+                .foregroundStyle(Color.accessibleSecondaryText)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background(Color.secondary.opacity(0.1))
+                .clipShape(RoundedRectangle(cornerRadius: 4))
+                .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel("Estimated cost, part of OpenResponses Pro")
+            .accessibilityHint("Opens the OpenResponses Pro page")
+            .accessibilityIdentifier("message.cost.locked")
+        }
+    }
     
     private func tokenBadge(label: String, value: Int, color: Color) -> some View {
         HStack(spacing: 4) {

@@ -1,12 +1,13 @@
 {
   "schema": 1,
-  "revision": 2,
-  "updated": "2026-11-20",
+  "revision": 3,
+  "updated": "2026-12-19",
   "notes": "The model list built into OpenResponses. A newer model on the account that this list does not name gets its settings from its page on OpenAI's docs site at run time. Format: docs/model-catalog.md.",
   "defaultModel": "gpt-6.2-sol",
   "current": [
     {"id": "gpt-6.2-sol", "summary": "Everyday work, coding and agents at scale · recommended", "reasoningEfforts": ["low", "medium", "high", "xhigh", "max"], "pro": true, "asyncTools": true, "released": "2026-11-17"},
-    {"id": "gpt-6.2-astra", "summary": "Most capable · hardest projects, start to finish", "reasoningEfforts": ["low", "medium", "high", "xhigh", "max"], "pro": true, "asyncTools": true, "released": "2026-11-17"},
+    {"id": "gpt-6.3-astra", "summary": "Most capable · hardest coding, design and research", "reasoningEfforts": ["low", "medium", "high", "xhigh", "max"], "pro": false, "asyncTools": true, "released": "2026-12-11"},
+    {"id": "gpt-6.2-astra", "summary": "Previous Astra · pro reasoning and Ultrafast", "reasoningEfforts": ["low", "medium", "high", "xhigh", "max"], "pro": true, "asyncTools": true, "released": "2026-11-17"},
     {"id": "gpt-6.1-terra", "summary": "Fast and efficient · visual reasoning, computer use, writing", "reasoningEfforts": ["none", "low", "medium", "high", "xhigh", "max"], "pro": true, "asyncTools": true, "released": "2026-10-26"},
     {"id": "gpt-6.1-sol", "summary": "Near-Astra performance at a lower cost", "reasoningEfforts": ["low", "medium", "high", "xhigh", "max"], "pro": true, "asyncTools": true, "released": "2026-09-29"},
     {"id": "gpt-6-sol", "summary": "Complex coding and agentic work", "reasoningEfforts": ["none", "low", "medium", "high", "xhigh", "max"], "pro": true, "asyncTools": false, "released": "2026-09-22"},

@@ -108,6 +108,10 @@ struct ContentView: View {
                 .environmentObject(viewModel)
                 .macSheetFrame(width: 480, height: 600)
         }
+        #if DEBUG
+        // App Store screenshot scenes (--screenshot-scene <id>); the content is untouched without the argument.
+        .modifier(ScreenshotSceneHost())
+        #endif
     }
 
     /// The window's content: a sidebar of conversations beside the chat on the Mac, as OpenIntelligence's Mac app
@@ -238,6 +242,9 @@ struct ContentView: View {
     }
 
     private var isMissingOpenAIKey: Bool {
+        #if DEBUG
+        if ScreenshotMode.isEnabled { return false } // no Explore welcome sheet over a screenshot scene
+        #endif
         let key = keychainService.load(forKey: "openAIKey")?.trimmingCharacters(in: .whitespacesAndNewlines)
         return key?.isEmpty != false
     }

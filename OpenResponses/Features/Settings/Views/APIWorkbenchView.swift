@@ -275,7 +275,12 @@ struct APIWorkbenchView: View {
             }
         }
         .navigationTitle("API Workbench")
-        .onAppear { restoreDraft() }
+        .onAppear {
+            restoreDraft()
+            #if DEBUG
+            ScreenshotMode.stageWorkbench(session) // does nothing without --screenshot-scene workbench
+            #endif
+        }
         .onChange(of: currentDraft) { _, draft in draftStore.schedule(draft) }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { draftStore.schedule(currentDraft); draftStore.flush() }

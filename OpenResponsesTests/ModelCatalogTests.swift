@@ -122,6 +122,53 @@ final class ModelCatalogTests: XCTestCase {
         XCTAssertNil(ModelCatalog.docsPageURL(for: "../secrets"))
     }
 
+    /// The alert showed "January 13, 2027" for a 2027-01-14 shutdown in Pacific time (2026-12-19): the day is midnight UTC.
+    func testAShutdownDayReadsTheSameInEveryTimeZone() {
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(identifier: "UTC")!
+        let day = utc.date(from: DateComponents(year: 2027, month: 1, day: 14))!
+        let text = ModelLock.formattedDate(day)
+        XCTAssertTrue(text.contains("14"), text)
+        XCTAssertFalse(text.contains("13"), text)
+    }
+
+    /// The GPT-6.3 Astra page as served on 2026-12-19, shortened: the efforts are in a "choose" sentence, and the
+    /// page does not state pro mode, which the model lacks.
+    func testTheGPT63AstraPageLayoutGivesItsEffortsAndNoProMode() {
+        let page = """
+        # GPT-6.3 Astra
+
+        > For the complete documentation index, see [llms.txt](/llms.txt). Markdown versions of documentation pages are available by appending `.md` to the page URL.
+
+        > Our flagship model for your hardest projects
+
+        Model ID: `gpt-6.3-astra`
+
+        For a fixed [reasoning effort](/api/docs/guides/reasoning#reasoning-effort), choose `low`, `medium`, `high`, `xhigh`, or `max`. Omit reasoning effort when you use persistent reasoning.
+
+        GPT-6.3 Astra supports [Fast mode](/api/docs/guides/fast-mode) but doesn’t support Ultrafast mode.
+
+        ## Endpoints
+
+        | Endpoint | Route | Support |
+        | --- | --- | --- |
+        | Chat Completions | `v1/chat/completions` | Supported |
+        | Responses | `v1/responses` | Supported |
+        """
+        guard case .model(let model) = ModelCatalog.settings(fromDocsPage: page, id: "gpt-6.3-astra", checkedOn: "2026-12-19") else {
+            return XCTFail("the page should give settings")
+        }
+        XCTAssertEqual(model.reasoningEfforts, ["low", "medium", "high", "xhigh", "max"])
+        XCTAssertEqual(model.summary, "Our flagship model for your hardest projects")
+        XCTAssertFalse(model.pro, "a release after 6.2 gets pro mode only from the built-in list")
+        XCTAssertTrue(model.asyncTools)
+
+        let builtIn = ModelCatalogStore.builtIn.current.first { $0.id == "gpt-6.3-astra" }
+        XCTAssertEqual(builtIn?.pro, false)
+        XCTAssertEqual(builtIn?.reasoningEfforts, model.reasoningEfforts)
+        XCTAssertGreaterThanOrEqual(ModelCatalogStore.builtIn.revision, 3)
+    }
+
     func testPagesWithoutUsableSettingsAreRecognized() {
         let noResponses = gpt61Page.replacingOccurrences(of: "| Responses | `v1/responses` | Supported |", with: "| Responses | `v1/responses` | Not supported |")
         XCTAssertEqual(ModelCatalog.settings(fromDocsPage: noResponses, id: "gpt-6.1-sol", checkedOn: "2026-09-29"), .unsupported)

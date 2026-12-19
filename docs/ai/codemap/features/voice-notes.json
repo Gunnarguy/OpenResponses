@@ -4,19 +4,19 @@
   "name": "Voice Notes",
   "aliases": ["microphone button", "transcribe", "gpt-transcribe", "message field", "audio", "Microphone Access Required", "Allow & Send", "Before You Send", "Voice Note"],
   "purpose": "Records voice notes using the microphone button and transcribes them with gpt-transcribe into the message input field after data-sharing consent.",
-  "revision": "b8d59c8",
-  "verified_on": "2026-12-18",
+  "revision": "72194c6",
+  "verified_on": "2026-12-19",
   "entry_points": ["ChatView", "ChatInputView"],
   "files": [
     {"path": "OpenResponses/Core/Services/VoiceRecorderService.swift", "role": "primary", "blob": "c426b498cdb1fa6dd636d36597d6f0f3710cd84d"},
     {"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "role": "shared", "blob": "a44edcca9b497e393ce4b5fb9a1b4b5fc4afe729"},
-    {"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "role": "shared", "blob": "dff7b5abb4274537d09d3036074bd9dae30da024"},
+    {"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "role": "shared", "blob": "d7449b79905a365c815f9bbc917efd060666bef4"},
     {"path": "OpenResponses/Core/Services/OpenAIService.swift", "role": "shared", "blob": "3011d3eabe63d5f3c25de997f77349a99c37ec0a"},
     {"path": "OpenResponses/Features/Chat/Components/ChatInputView.swift", "role": "shared", "blob": "d67cab8cf1eab7bc8c955b00c01704ed774cb951"},
     {"path": "OpenResponses/Features/Chat/Components/AttachmentPills.swift", "role": "shared", "blob": "40cc8a959440cba2c76a1599a3e155025da025f9"},
     {"path": "OpenResponses/Features/Chat/Components/AIDataSharingConsentSheet.swift", "role": "shared", "blob": "09f670dd8615b2c6ffb5475e44efb1d2b63f32a7"},
-    {"path": "OpenResponses/Core/Models/CurrentModelCatalog.swift", "role": "shared", "blob": "a6da79cdccc5fdab4cf6be1740adcf4d9c151295"},
-    {"path": "OpenResponsesTests/OpenAIServiceTests.swift", "role": "test", "blob": "f2f3ceee8502dd319fe107f4f63fa09fe6cb4b85"}
+    {"path": "OpenResponses/Core/Models/CurrentModelCatalog.swift", "role": "shared", "blob": "f77dab2a6e52261d92f8e2e039d11f630ba0735f"},
+    {"path": "OpenResponsesTests/OpenAIServiceTests.swift", "role": "test", "blob": "b0e4f5870ab1a910bcc8fe69d35321f44b18ea13"}
   ],
   "nodes": [
     {"id": "ChatView", "kind": "view", "path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 5, "match": "struct ChatView: View {", "status": "VERIFIED"},
@@ -29,7 +29,7 @@
     {"id": "ChatViewModel.hasApprovedAIDataSharingConsent", "kind": "function", "path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "line": 492, "match": "    var hasApprovedAIDataSharingConsent: Bool {", "status": "VERIFIED"},
     {"id": "OpenAIService.transcribeVoiceNote", "kind": "function", "path": "OpenResponses/Core/Services/OpenAIService.swift", "line": 4508, "match": "    func transcribeVoiceNote(_ audio: Data) async throws -> String {", "status": "VERIFIED"},
     {"id": "OpenAIService.transcriptionRequest", "kind": "function", "path": "OpenResponses/Core/Services/OpenAIService.swift", "line": 4488, "match": "    nonisolated static func transcriptionRequest(audio: Data, fileName: String, apiKey: String) -> URLRequest {", "status": "VERIFIED"},
-    {"id": "CurrentModelCatalog.fileTranscriptionModel", "kind": "config", "path": "OpenResponses/Core/Models/CurrentModelCatalog.swift", "line": 27, "match": "    nonisolated static let fileTranscriptionModel = \"gpt-transcribe\"", "status": "VERIFIED"},
+    {"id": "CurrentModelCatalog.fileTranscriptionModel", "kind": "config", "path": "OpenResponses/Core/Models/CurrentModelCatalog.swift", "line": 29, "match": "    nonisolated static let fileTranscriptionModel = \"gpt-transcribe\"", "status": "VERIFIED"},
     {"id": "defaults:aiDataSharingConsentVersion", "kind": "persistence", "path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "line": 493, "match": "        UserDefaults.standard.integer(forKey: AppFeatureFlags.aiDataSharingConsentVersionKey) >= AppFeatureFlags.aiDataSharingConsentVersion", "status": "VERIFIED"},
     {"id": "keychain:openAIKey", "kind": "persistence", "path": "OpenResponses/Core/Services/OpenAIService.swift", "line": 4509, "match": "        guard let apiKey = KeychainService.shared.load(forKey: \"openAIKey\"), !apiKey.isEmpty else { throw OpenAIServiceError.missingAPIKey }", "status": "VERIFIED"},
     {"id": "openai:audio-transcriptions", "kind": "integration", "path": "OpenResponses/Core/Services/OpenAIService.swift", "line": 4490, "match": "        var request = URLRequest(url: URL(string: \"https://api.openai.com/v1/audio/transcriptions\")!)", "status": "VERIFIED"},

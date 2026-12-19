@@ -865,7 +865,7 @@ final class OpenAIServiceTests: XCTestCase {
         XCTAssertEqual(account, ["gpt-7-luna", "gpt-6.2-sol", "gpt-6-sol"], "current general models only, newest first, no snapshots")
 
         let menu = CurrentModelCatalog.selectionModels(including: "gpt-6-sol", account: account)
-        XCTAssertEqual(Array(menu.prefix(3)), ["gpt-7-luna", "gpt-6.2-sol", "gpt-6.2-astra"])
+        XCTAssertEqual(Array(menu.prefix(3)), ["gpt-7-luna", "gpt-6.2-sol", "gpt-6.3-astra"])
         XCTAssertEqual(menu.filter { $0 == "gpt-6-sol" }.count, 1, "a model the catalog lists appears once")
         XCTAssertEqual(CurrentModelCatalog.selectionModels(including: "gpt-6-sol"), CurrentModelCatalog.recommended + CurrentModelCatalog.legacy)
     }
@@ -1265,7 +1265,7 @@ final class OpenAIAPIGapTests: XCTestCase {
     }
 
     func testGPT62AndTerraAreCurrentAndGPT62SolIsTheDefault() {
-        XCTAssertEqual(Array(CurrentModelCatalog.recommended.prefix(3)), ["gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-terra"])
+        XCTAssertEqual(Array(CurrentModelCatalog.recommended.prefix(4)), ["gpt-6.2-sol", "gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.1-terra"])
         XCTAssertEqual(CurrentModelCatalog.defaultModel, "gpt-6.2-sol")
         for model in ["gpt-6.2-sol", "gpt-6.2-astra"] {
             XCTAssertFalse(CurrentModelCatalog.reasoningEfforts(for: model).contains("none"), "\(model) rejects none")
@@ -1276,6 +1276,65 @@ final class OpenAIAPIGapTests: XCTestCase {
         XCTAssertEqual(CurrentModelCatalog.reasoningEfforts(for: "gpt-6.1-terra"), ["none", "low", "medium", "high", "xhigh", "max"])
         XCTAssertEqual(CurrentModelCatalog.description(for: "gpt-6-sol"), "Complex coding and agentic work")
         XCTAssertNil(ModelCatalogStore.builtIn.problem())
+    }
+
+    /// GPT-6.3 Astra, released December 11, 2026. Its model page, the GPT-6.3 guide ("GPT-6.3 Astra doesn't support Pro
+    /// mode or Ultrafast mode") and the reasoning guide were read on 2026-12-19. Before 3.3 the app had no entry for
+    /// it and assumed pro mode for every later release, so a preset in pro mode sent `reasoning.mode: "pro"`.
+    func testGPT63AstraRequestLeavesOutProModeAndUltrafast() {
+        let model = "gpt-6.3-astra"
+        XCTAssertTrue(CurrentModelCatalog.recommended.contains(model))
+        XCTAssertEqual(CurrentModelCatalog.entry(for: model)?.released, "2026-12-11")
+        XCTAssertEqual(CurrentModelCatalog.reasoningEfforts(for: model), ["low", "medium", "high", "xhigh", "max"])
+        XCTAssertFalse(CurrentModelCatalog.supportsPro(model))
+        XCTAssertFalse(CurrentModelCatalog.supportsPro("gpt-6.3-astra-2026-12-11"), "a dated snapshot follows the model")
+        XCTAssertTrue(CurrentModelCatalog.supportsAsyncTools(model), "async tool calling: GPT-6 Astra and later")
+        XCTAssertEqual(CurrentModelCatalog.serviceTiers(for: model), ["auto", "default", "fast"], "no Flex, no Ultrafast")
+        XCTAssertNotNil(ModelCompatibilityService.shared.getCapabilities(for: model))
+
+        var pro = prompt(model: model)
+        pro.reasoningEffort = "none"
+        pro.reasoningSummary = "auto"
+        pro.temperature = 0.7
+        pro.currentOptions.reasoningMode = "pro"
+        pro.serviceTier = "ultrafast"
+        let sent = request(pro)
+        let reasoning = sent["reasoning"] as? [String: Any]
+        XCTAssertEqual(sent["model"] as? String, model)
+        XCTAssertNil(reasoning?["mode"], "GPT-6.3 Astra doesn't support pro mode; leaving mode out runs standard")
+        XCTAssertEqual(reasoning?["effort"] as? String, "low", "none is not among low, medium, high, xhigh, max")
+        XCTAssertEqual(reasoning?["summary"] as? String, "auto")
+        XCTAssertNil(sent["service_tier"], "Ultrafast is not offered, so the tier is left out and OpenAI uses Auto")
+        XCTAssertNil(sent["temperature"])
+        for effort in ["low", "medium", "high", "xhigh", "max"] {
+            pro.reasoningEffort = effort
+            XCTAssertEqual((request(pro)["reasoning"] as? [String: Any])?["effort"] as? String, effort)
+        }
+        pro.serviceTier = "flex"
+        XCTAssertNil(request(pro)["service_tier"])
+        pro.serviceTier = "fast"
+        XCTAssertEqual(request(pro)["service_tier"] as? String, "fast", "Fast mode is supported")
+        pro.currentOptions.multiAgent = true
+        let multiAgent = request(pro)
+        XCTAssertNotNil(multiAgent["multi_agent"], "Multi-agent is in beta with GPT-6.3 Astra")
+        XCTAssertNil((multiAgent["reasoning"] as? [String: Any])?["mode"])
+
+        // The same preset on GPT-6.2 Astra keeps both, so the settings are dropped only where the model lacks them.
+        var previous = prompt(model: "gpt-6.2-astra")
+        previous.currentOptions.reasoningMode = "pro"
+        previous.serviceTier = "ultrafast"
+        XCTAssertEqual((request(previous)["reasoning"] as? [String: Any])?["mode"] as? String, "pro")
+        XCTAssertEqual(request(previous)["service_tier"] as? String, "ultrafast")
+
+        // A release after 6.2 that the catalog does not list gets no pro mode either; one up to 6.2 still does.
+        var unlisted = prompt(model: "gpt-6.4-sol")
+        unlisted.currentOptions.reasoningMode = "pro"
+        XCTAssertFalse(CurrentModelCatalog.supportsPro("gpt-6.4-sol"))
+        XCTAssertFalse(CurrentModelCatalog.supportsPro("gpt-7-astra"))
+        XCTAssertNil((request(unlisted)["reasoning"] as? [String: Any])?["mode"])
+        XCTAssertNotNil((request(unlisted)["reasoning"] as? [String: Any])?["effort"])
+        XCTAssertTrue(CurrentModelCatalog.proByVersion("gpt-6.2-terra"))
+        XCTAssertFalse(CurrentModelCatalog.proByVersion("gpt-5.5"))
     }
 
     func testServiceTiersFollowTheModel() {
@@ -1441,9 +1500,58 @@ final class ProAccessTests: XCTestCase {
 
     func testLockedMessagesSayHowToUnlock() {
         for feature in ProAccess.Feature.allCases {
-            XCTAssertTrue(feature.lockedMessage.contains("Settings > OpenResponses Pro"), feature.rawValue)
-            XCTAssertTrue(feature.lockedMessage.contains(feature.title), feature.rawValue)
+            XCTAssertTrue(feature.lockedMessage.hasSuffix(
+                "is part of OpenResponses Pro, a one-time purchase. Open OpenResponses and the Pro page will be waiting."),
+                feature.rawValue)
+            XCTAssertTrue(feature.lockedMessage.hasPrefix(feature.title), feature.rawValue)
         }
+    }
+
+    /// 3.3: a locked share sheet or shortcut leaves the feature for the app, which shows the Pro sheet for it once.
+    func testALockedFeatureQueuesTheProSheetOnce() {
+        XCTAssertNil(ProAccess.takePendingPaywall(from: suite))
+        ProAccess.requestPaywall(.shareSheet, in: suite)
+        XCTAssertEqual(ProAccess.takePendingPaywall(from: suite), .shareSheet)
+        XCTAssertNil(ProAccess.takePendingPaywall(from: suite), "Taken once")
+    }
+
+    /// The Pro sheet's copy, as approved for 3.3. The numbers in it are checked against the code they describe.
+    func testFeatureCopy() throws {
+        #if os(macOS)
+        XCTAssertEqual(ProAccess.Feature.shortcuts.detail,
+                       "Ask from Siri, Spotlight or the Shortcuts app and get the answer back as text, without opening the app. Works with your saved presets.")
+        #else
+        XCTAssertEqual(ProAccess.Feature.shortcuts.detail,
+                       "Ask from Siri, Spotlight, the Action button or the Shortcuts app and get the answer back as text, without opening the app. Works with your saved presets.")
+        #endif
+        XCTAssertEqual(ProAccess.Feature.shareSheet.detail,
+                       "Send text, links and up to 10 images or files from any app into a new chat. Nothing is sent to OpenAI until you tap Send.")
+        XCTAssertEqual(ProAccess.Feature.longCache.detail,
+                       "Keep a reused prompt prefix cached for 12 hours instead of 30 minutes. OpenAI charges more to write a 12-hour cache and less each time it's read.")
+        XCTAssertEqual(ProAccess.Feature.conversationCost.title, "Conversation cost")
+        XCTAssertEqual(ProAccess.Feature.conversationCost.detail,
+                       "See what each answer and each conversation cost in dollars, estimated from OpenAI's published prices.")
+        for feature in ProAccess.Feature.allCases {
+            XCTAssertFalse(feature.detail.contains("\u{2014}"), "No em dash: \(feature.rawValue)")
+        }
+
+        // "up to 10 images or files": the share extension's activation rule.
+        let plist = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("OpenResponsesShare/Info.plist")
+        let root = try XCTUnwrap(NSDictionary(contentsOf: plist) as? [String: Any])
+        let ext = try XCTUnwrap(root["NSExtension"] as? [String: Any])
+        let attributes = try XCTUnwrap(ext["NSExtensionAttributes"] as? [String: Any])
+        let rule = try XCTUnwrap(attributes["NSExtensionActivationRule"] as? [String: Any])
+        XCTAssertEqual(rule["NSExtensionActivationSupportsImageWithMaxCount"] as? Int, 10)
+        XCTAssertEqual(rule["NSExtensionActivationSupportsFileWithMaxCount"] as? Int, 10)
+        XCTAssertEqual(rule["NSExtensionActivationSupportsAttachmentsWithMaxCount"] as? Int, 10)
+    }
+
+    /// The Mac has no share extension, so its Pro sheet does not list the share sheet.
+    func testTheMacListLeavesOutTheShareSheet() {
+        XCTAssertEqual(ProAccess.Feature.list(onMac: true), [.shortcuts, .longCache, .conversationCost])
+        XCTAssertEqual(ProAccess.Feature.list(onMac: false), [.shortcuts, .shareSheet, .longCache, .conversationCost])
+        XCTAssertEqual(ProAccess.Feature.listed, ProAccess.Feature.list(onMac: false), "The tests run on an iPhone simulator")
     }
 
     func testPurchaseUnlocksAndRefundLocksAgain() async throws {
@@ -1552,10 +1660,10 @@ final class ProTipServiceTests: XCTestCase {
     }
 
     func testTheLineNamesProAndThePrice() {
-        let line = ProTipService.text(price: "$4.99")
-        XCTAssertTrue(line.contains("OpenResponses Pro"))
-        XCTAssertTrue(line.contains("$4.99 once"))
-        XCTAssertTrue(ProTipService.text(price: nil).hasSuffix("a one-time purchase."))
+        XCTAssertEqual(ProTipService.text(price: "$4.99"),
+                       "Ask from Siri or the Action button, or share into a chat from any app. That's OpenResponses Pro, $4.99 once.")
+        XCTAssertEqual(ProTipService.text(price: nil),
+                       "Ask from Siri or the Action button, or share into a chat from any app. That's OpenResponses Pro, a one-time purchase.")
     }
 
     /// Only clean answers count; the third shows it, it is marked shown at once, and it never comes back.
@@ -1667,5 +1775,142 @@ final class ProPurchaseIntentTests: XCTestCase {
         XCTAssertEqual(purchases, 1, "No second purchase call")
         XCTAssertEqual(session.allTransactions().filter { $0.productIdentifier == ProAccess.productID }.count, bought,
                        "No second purchase")
+    }
+}
+
+// MARK: - 3.3: Pro extras. Conversation cost (ModelPricing) and the Get Last Answer shortcut.
+
+@MainActor
+final class ProExtrasTests: XCTestCase {
+    private func answer(_ text: String?, usage: TokenUsage? = nil) -> ChatMessage {
+        ChatMessage(id: UUID(), role: .assistant, text: text, tokenUsage: usage)
+    }
+
+    /// Prices are per one million tokens, so one million of each kind costs the page's figure.
+    func testInputAndOutputAtThePublishedRates() throws {
+        let cost = try XCTUnwrap(ModelPricing.cost(model: "gpt-6.2-sol", input: 1_000, output: 500))
+        XCTAssertEqual(cost, (1_000 * 2.00 + 500 * 10.00) / 1_000_000, accuracy: 1e-12)
+        XCTAssertEqual(try XCTUnwrap(ModelPricing.cost(model: "gpt-4o-mini", input: 200_000, output: 100_000)),
+                       0.03 + 0.06, accuracy: 1e-12)
+    }
+
+    /// input_tokens includes cached and written tokens: ordinary input is what is left. The guide's own example
+    /// (12,000 input, 4,000 cached, 3,000 written for 30 minutes, 4,000 for 12 hours) at gpt-6.1-terra's rates,
+    /// where input is $1, cached $0.05, a 30-minute write $1.25 and a 12-hour write $2.50.
+    func testCachedAndWrittenTokens() throws {
+        let cost = try XCTUnwrap(ModelPricing.cost(
+            model: "gpt-6.1-terra", input: 12_000, cachedInput: 4_000, cacheWrite: 7_000, cacheWrite12h: 4_000, output: 0))
+        XCTAssertEqual(cost, (1_000 * 1.00 + 4_000 * 0.05 + 3_000 * 1.25 + 4_000 * 2.50) / 1_000_000, accuracy: 1e-12)
+
+        // Cached input alone: 900 of 1,000 input tokens read from the cache.
+        let cached = try XCTUnwrap(ModelPricing.cost(model: "gpt-6.2-sol", input: 1_000, cachedInput: 900, output: 100))
+        XCTAssertEqual(cached, (100 * 2.00 + 900 * 0.10 + 100 * 10.00) / 1_000_000, accuracy: 1e-12)
+
+        // A model with no cached price on the page counts cached tokens at its input price.
+        let pro = try XCTUnwrap(ModelPricing.cost(model: "gpt-5.2-pro", input: 1_000, cachedInput: 400, output: 0))
+        XCTAssertEqual(pro, 1_000 * 21.00 / 1_000_000, accuracy: 1e-12)
+    }
+
+    func testLongContextRatesAboveTheThreshold() throws {
+        let short = try XCTUnwrap(ModelPricing.cost(model: "gpt-6.2-sol", input: 272_000, output: 1_000))
+        XCTAssertEqual(short, (272_000 * 2.00 + 1_000 * 10.00) / 1_000_000, accuracy: 1e-9)
+        let long = try XCTUnwrap(ModelPricing.cost(model: "gpt-6.2-sol", input: 272_001, output: 1_000))
+        XCTAssertEqual(long, (272_001 * 4.00 + 1_000 * 15.00) / 1_000_000, accuracy: 1e-9)
+    }
+
+    func testAnUnknownModelHasNoCost() {
+        XCTAssertNil(ModelPricing.cost(model: "gpt-9-nova", input: 1_000, output: 1_000))
+        XCTAssertNil(ModelPricing.cost(model: nil, input: 1_000, output: 1_000))
+        XCTAssertNil(ModelPricing.cost(model: "", input: 1_000, output: 1_000))
+        XCTAssertNil(ModelPricing.price(for: "gpt-5.4-mini-preview"), "No guessing from a similar name")
+        XCTAssertNil(ModelPricing.cost(of: nil))
+        XCTAssertNil(ModelPricing.cost(of: TokenUsage(estimatedOutput: nil, input: 10, output: 10, total: 20)),
+                     "Saved before 3.3: no model recorded")
+        XCTAssertNil(ModelPricing.cost(of: TokenUsage(estimatedOutput: 40, input: nil, output: nil, total: nil, model: "gpt-6.2-sol")),
+                     "Still streaming: no final counts")
+    }
+
+    /// A response names a dated snapshot; it is priced as its model.
+    func testASnapshotNameIsPricedAsItsModel() {
+        XCTAssertEqual(ModelPricing.price(for: "gpt-6.2-sol-2026-11-17"), ModelPricing.price(for: "gpt-6.2-sol"))
+        XCTAssertNotNil(ModelPricing.price(for: "GPT-6.3-Astra"))
+    }
+
+    /// Every model the built-in catalog offers has a price, so a new catalog model without one fails here.
+    func testEveryCatalogModelHasAPrice() throws {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("OpenResponses/Resources/ModelCatalog/ModelCatalog.json")
+        let root = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+        let current = try XCTUnwrap(root["current"] as? [[String: Any]]).compactMap { $0["id"] as? String }
+        let earlier = try XCTUnwrap(root["earlier"] as? [String])
+        XCTAssertFalse(current.isEmpty)
+        for model in current + earlier {
+            XCTAssertNotNil(ModelPricing.price(for: model), "No price for \(model)")
+        }
+    }
+
+    func testUsageSavedBefore33StillDecodes_andTheModelRoundTrips() throws {
+        let old = try JSONDecoder().decode(TokenUsage.self, from: Data(#"{"input":10,"output":5,"total":15}"#.utf8))
+        XCTAssertNil(old.model)
+        XCTAssertNil(old.cacheWrite12h)
+        var usage = TokenUsage(estimatedOutput: nil, input: 1_000, output: 500, total: 1_500)
+        usage.model = "gpt-6.2-sol"
+        let back = try JSONDecoder().decode(TokenUsage.self, from: JSONEncoder().encode(usage))
+        XCTAssertEqual(back.model, "gpt-6.2-sol")
+        XCTAssertEqual(try XCTUnwrap(ModelPricing.cost(of: back)), 0.007, accuracy: 1e-12)
+    }
+
+    /// The API's usage object, with writes split by lifetime, decodes into what the cost needs.
+    func testCacheWriteDetailsDecode() throws {
+        let json = #"{"input_tokens":12000,"output_tokens":0,"total_tokens":12000,"input_tokens_details":{"cached_tokens":4000,"cache_write_tokens":7000,"cache_write_tokens_details":{"ttl_30m_tokens":3000,"ttl_12h_tokens":4000}}}"#
+        let usage = try JSONDecoder().decode(StreamingUsage.self, from: Data(json.utf8))
+        XCTAssertEqual(usage.inputTokenDetails?.cacheWriteTokens, 7_000)
+        XCTAssertEqual(usage.inputTokenDetails?.cacheWriteDetails?.ttl12hTokens, 4_000)
+        XCTAssertEqual(usage.inputTokenDetails?.cacheWriteDetails?.ttl30mTokens, 3_000)
+    }
+
+    func testConversationTotal_countsOnlyPricedAnswers() throws {
+        let priced = TokenUsage(estimatedOutput: nil, input: 1_000, output: 500, total: 1_500, model: "gpt-6.2-sol")
+        let unknown = TokenUsage(estimatedOutput: nil, input: 1_000, output: 500, total: 1_500, model: "gpt-9-nova")
+        let messages = [
+            ChatMessage(id: UUID(), role: .user, text: "Hi"),
+            answer("One", usage: priced), answer("Two", usage: priced), answer("Three", usage: unknown),
+            answer("Streaming", usage: TokenUsage(estimatedOutput: 12, input: nil, output: nil, total: nil)),
+        ]
+        let total = try XCTUnwrap(ModelPricing.conversationCost(messages))
+        XCTAssertEqual(total.dollars, 0.014, accuracy: 1e-12)
+        XCTAssertEqual(total.priced, 2)
+        XCTAssertEqual(total.answers, 3)
+        XCTAssertEqual(total.text, "$0.0140 for 2 of 3 answers")
+        XCTAssertEqual(try XCTUnwrap(ModelPricing.conversationCost([answer("One", usage: priced)])).text, "$0.0070")
+        XCTAssertNil(ModelPricing.conversationCost([answer("Three", usage: unknown)]), "Nothing to show")
+        XCTAssertNil(ModelPricing.conversationCost([]))
+    }
+
+    func testFormat() {
+        XCTAssertEqual(ModelPricing.format(0.0123), "$0.0123")
+        XCTAssertEqual(ModelPricing.format(1.239), "$1.24")
+        XCTAssertEqual(ModelPricing.format(0.00001), "under $0.0001")
+        XCTAssertEqual(ModelPricing.format(0), "$0.0000")
+        XCTAssertFalse(ModelPricing.footnote.contains("\u{2014}"))
+    }
+
+    // MARK: Shortcuts
+
+    func testLastAnswerComesFromTheNewestConversationThatHasOne() {
+        func conversation(_ messages: [ChatMessage], modified: TimeInterval) -> Conversation {
+            var made = Conversation.new(storePreference: false)
+            made.messages = messages
+            made.lastModified = Date(timeIntervalSince1970: modified)
+            return made
+        }
+        let older = conversation([answer("Older answer")], modified: 100)
+        let newer = conversation([ChatMessage(id: UUID(), role: .user, text: "Q"), answer("First"), answer(" Newest answer \n"),
+                                  ChatMessage(id: UUID(), role: .user, text: "Unanswered"), answer("")], modified: 200)
+        let empty = conversation([ChatMessage(id: UUID(), role: .user, text: "Only a question")], modified: 300)
+        XCTAssertEqual(ShortcutAsk.lastAnswer(in: [older, newer, empty]), "Newest answer")
+        XCTAssertEqual(ShortcutAsk.lastAnswer(in: [older]), "Older answer")
+        XCTAssertNil(ShortcutAsk.lastAnswer(in: [empty]))
+        XCTAssertNil(ShortcutAsk.lastAnswer(in: []))
     }
 }

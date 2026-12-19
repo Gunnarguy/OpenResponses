@@ -417,6 +417,8 @@ extension ChatViewModel {
                 usage.total = finalUsage.totalTokens
                 usage.cachedInput = finalUsage.inputTokenDetails?.cachedTokens
                 usage.cacheWrite = finalUsage.inputTokenDetails?.cacheWriteTokens
+                usage.cacheWrite12h = finalUsage.inputTokenDetails?.cacheWriteDetails?.ttl12hTokens
+                usage.model = chunk.response?.model ?? activePrompt.openAIModel
                 usage.estimatedOutput = nil
             } else {
                 let finalText = updated[msgIndex].text ?? ""

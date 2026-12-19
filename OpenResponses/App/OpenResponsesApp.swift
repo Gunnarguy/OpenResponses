@@ -16,6 +16,9 @@ struct OpenResponsesApp: App {
     @StateObject private var chatViewModel = AppContainer.shared.makeChatViewModel()
 
     init() {
+        #if DEBUG
+        ScreenshotMode.prepare() // App Store screenshot scenes; does nothing without --screenshot
+        #endif
         // Migrate API key from UserDefaults to Keychain on first launch
         KeychainService.shared.migrateApiKeyFromUserDefaults()
     }

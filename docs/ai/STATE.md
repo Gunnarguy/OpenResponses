@@ -2,7 +2,7 @@
 
 Updated: 2026-12-19
 Branch/worktree: main in the repo root. The Pro features are committed in 47bf359, pushed 2026-12-19 at Gunnar's word ("push it"), with this handoff on top; that push starts the Xcode Cloud 3.3 archives and GitHub CI. Untracked `.codex/config.toml` is an earlier session's; leave it.
-Last verified commit: 667ddb9 (GitHub CI run 48386177832: 426 tests, 4 skipped, 0 failures; Xcode Cloud iOS build 63 and Mac build 62 VALID, now superseded by the Pro code)
+Last verified commit: 72194c6 (Xcode Cloud iOS run 64 and Mac run 65 SUCCEEDED on it 2026-12-19; GitHub CI was still running when read). The working tree on top of it is unverified work in progress by four subagents.
 
 ## Objective
 Release 3.3 on iPhone, iPad and Mac with three features: Ask Before Switching Models (committed, 66bfbb2), and two Pro features Gunnar added on 2026-12-18 ("Add both to 3.3", relayed by the ASCDash session local_b1c1eaef, which wrote the first draft): a promoted In-App Purchase (StoreKit `PurchaseIntent` in `ProStore`) and a one-time Pro line in the chat (`ProTipService`, shown on the 3rd clean answer). 3.3 needs new builds after the Pro code lands and after the themed screenshots (`docs/store-screenshots-plan.md`, waiting for his "go"; screenshots lock once a version is submitted). Context: the first Pro purchase was 2026-12-14.
@@ -41,4 +41,20 @@ Release 3.3 on iPhone, iPad and Mac with three features: Ask Before Switching Mo
 - Sent-bubble contrast: side session local_8fa0f76e works on branch `agent/silly-lehmann-5519ae` in its own worktree (darker blue, uncommitted there). It asked to create a manual Xcode Cloud test workflow and push its branch; not approved. Merge into main only at Gunnar's word.
 
 ## Exact Next Action
-Read the GitHub CI run and the Xcode Cloud iOS and Mac builds for the pushed head (CI runs the StoreKit tests with `REQUIRE_STOREKIT=1`). Then the screenshot "go", the promotion in App Store Connect, and submitting 3.3 all wait for Gunnar.
+Wait for the subagents (Astra fix, screenshot mode and captures, Pro revenue changes: dead ends, paywall copy, conversation cost, two Shortcuts actions), then follow "Overnight queue" step 2: one full verify (`## Verify` in CLAUDE.md plus the Mac build), commit, merge the contrast branch if its audit passes, push.
+
+## Overnight queue (2026-12-19, Gunnar asleep)
+Approved by Gunnar 2026-12-19 (question card): push main as needed; merge the contrast fix once its audit passes; GitHub release v3.2 (done, tag v3.2 at 6a55ab3); upload new screenshots; edit 3.3 listing text; turn on the Pro promotion; submit 3.3. Astra: docs and unit tests only, no live call. Revenue: in-app Pro copy and placement, new Pro-only extras, store listing; price stays USD 4.99 (proposal only). Nothing free today moves behind Pro.
+1. Subagents running: GPT-6.3 Astra fix; DEBUG screenshot mode, composer and captures (output in the session scratchpad `shots/`); read-only revenue audit.
+2. Then: implement the revenue picks, one full verify (unit, UI, Mac build, codemap), commit, merge `agent/silly-lehmann-5519ae` if its audit passes, push (new Xcode Cloud builds; runs 64 and 65 of 72194c6 succeeded but are superseded).
+3. App Store Connect: upload screenshots (iPhone 6.7, 6.5, iPad 12.9; Mac only if captured), What's New and listing text, Pro promotion (new In-App Purchase version with en-US localization and a 1024 promotional image, `POST /v1/promotedPurchases`; currently no promoted purchase and no image; list the new version in `IAP_VERSIONS` in `scripts/asc/release.py`), attach the new builds, submit iOS and Mac.
+4. Heartbeat cron 37fbbb14 every 20 minutes; delete it when done. Morning report leads with what finished.
+5. Revenue audit result (2026-12-19): downloads are the limit (66 downloads, 1 purchase in 25 days). Listing drafts to apply: promotional text is stale ("New in 3.1"), keyword "playground" duplicates the subtitle; In-App Purchase description for the promotion: "Siri, Shortcuts, the share sheet and a 12-hour cache." (update if the extras ship). Price stays USD 4.99; revisit 60 days after 3.3.
+6. State at 03:15 PST 2026-12-19, all uncommitted on top of 72194c6 (last verified commit: 72194c6):
+   - GPT-6.3 Astra: catalog entry, `CurrentModelCatalog.proByVersion` (no `reasoning.mode: "pro"`, no Ultrafast for 6.3 and later unlisted models). 81 tests in `OpenAIAPIGapTests`, `ModelCatalogTests`, `OpenAIServiceTests`, 0 failures at 02:37 [test_verified]. No live call (no key here).
+   - Pro: paywall queued from the locked share extension and Ask intent, new copy, Mac list without the share row, Settings search, estimated cost (`ModelPricing.swift`, prices read 2026-12-19), `GetLastAnswerIntent` (`AskAboutClipboardIntent` removed for 3.3 on 2026-12-19: a background clipboard read could not be proven on a device). `ProAccessTests`, `ProTipServiceTests`, `ProExtrasTests`: 25 tests, 0 failures at 02:38 [test_verified]. Mac build not run locally (disk).
+   - Screenshot mode (DEBUG only, `ScreenshotMode.swift`, `ScreenshotScenes.swift`, `scripts/screenshots/`). Composed images: session scratchpad `shots/composed/` (iPhone 6.7 and 6.5: 8 each, iPad 12.9: 7; Mac not captured). Simulators "OpenResponses shots" 3999A4A8 and "OpenResponses shots iPad" DCEA54A6 (this session's).
+   - Lock alert date fix: `ModelLock.formattedDate` formats in UTC (it showed the day before in Pacific time); test `testAShutdownDayReadsTheSameInEveryTimeZone`. Screenshot 1 must be recaptured after it.
+   - Running: full unit and UI suites (`scratchpad/verify.sh`, logs `v-unit.log`, `v-ui.log`) and a read-only reviewer agent on the diff.
+   - Next: fix what they find, `codemap.py refresh` then `check`, commit, push, recapture scene 1, upload screenshots, listing text, Pro promotion (image at scratchpad `promo/openresponses-pro-promo.png`, made by `scripts/screenshots/pro_promo_image.py`), attach new builds, submit. Contrast branch: cloud run 67 failed; merge only when its audit passes.
+   - Disk hit 0 GiB at 02:29 (another session's OpenPhys build plus swap); this session's Mac build folders were deleted to recover. Keep one DerivedData folder.

@@ -17,21 +17,49 @@ nonisolated enum ProAccess {
 
     enum Feature: String, CaseIterable, Identifiable, Sendable {
         case shortcuts, shareSheet, longCache
+        /// 3.3: what each answer and each conversation cost in dollars (`ModelPricing`). Token counts stay free.
+        case conversationCost
         var id: String { rawValue }
+
+        /// The features the Pro sheet lists on this platform. The Mac app has no share extension, so its list
+        /// leaves the share sheet out.
+        static var listed: [Feature] {
+            #if os(macOS)
+            list(onMac: true)
+            #else
+            list(onMac: false)
+            #endif
+        }
+
+        /// Pure, so the Mac's list is pinned by a test that runs on an iPhone simulator.
+        static func list(onMac: Bool) -> [Feature] {
+            onMac ? allCases.filter { $0 != .shareSheet } : allCases
+        }
 
         var title: String {
             switch self {
             case .shortcuts: return "Shortcuts and Siri"
             case .shareSheet: return "Share to OpenResponses"
             case .longCache: return "12-hour prompt cache"
+            case .conversationCost: return "Conversation cost"
             }
         }
 
         var detail: String {
             switch self {
-            case .shortcuts: return "Ask OpenResponses and New Chat from Siri, Spotlight, the Action button and the Shortcuts app."
-            case .shareSheet: return "Send text, links, images and files from any app's share sheet into a new chat."
-            case .longCache: return "Keep a reused prompt prefix cached for 12 hours instead of 30 minutes."
+            case .shortcuts:
+                // A Mac has no Action button.
+                #if os(macOS)
+                return "Ask from Siri, Spotlight or the Shortcuts app and get the answer back as text, without opening the app. Works with your saved presets."
+                #else
+                return "Ask from Siri, Spotlight, the Action button or the Shortcuts app and get the answer back as text, without opening the app. Works with your saved presets."
+                #endif
+            // The limits are the share extension's activation rule (OpenResponsesShare/Info.plist): 10 images, 10
+            // files, and 10 attachments in all, so the line says "or".
+            case .shareSheet: return "Send text, links and up to 10 images or files from any app into a new chat. Nothing is sent to OpenAI until you tap Send."
+            // 30 minutes is OpenAI's default lifetime, the "30m" a preset without Pro is sent with (`allowedCacheTTL`).
+            case .longCache: return "Keep a reused prompt prefix cached for 12 hours instead of 30 minutes. OpenAI charges more to write a 12-hour cache and less each time it's read."
+            case .conversationCost: return "See what each answer and each conversation cost in dollars, estimated from OpenAI's published prices."
             }
         }
 
@@ -40,12 +68,15 @@ nonisolated enum ProAccess {
             case .shortcuts: return "square.stack.3d.up.fill"
             case .shareSheet: return "square.and.arrow.up"
             case .longCache: return "clock.arrow.circlepath"
+            case .conversationCost: return "dollarsign.circle"
             }
         }
 
-        /// What a shortcut or the share sheet says when this feature is locked. It names the way to unlock it.
+        /// What a shortcut or the share sheet says when this feature is locked. Whoever shows it also calls
+        /// `requestPaywall`, so the Pro sheet is the first thing the app shows when it next comes forward (3.3;
+        /// before, the message sent the person to Settings to find it).
         var lockedMessage: String {
-            "\(title) is part of OpenResponses Pro, a one-time purchase. Open OpenResponses and go to Settings > OpenResponses Pro to unlock it."
+            "\(title) is part of OpenResponses Pro, a one-time purchase. Open OpenResponses and the Pro page will be waiting."
         }
     }
 

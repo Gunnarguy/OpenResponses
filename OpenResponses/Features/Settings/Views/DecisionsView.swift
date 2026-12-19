@@ -14,7 +14,12 @@ struct DecisionsView: View {
     @State private var request = DecisionsRequest.example
     @State private var photo: PhotosPickerItem?
     @State private var thumbnail: UIImage?
+    #if DEBUG
+    // The App Store screenshot scene's answers; nil without --screenshot-scene decisions.
+    @State private var result: DecisionsResult? = ScreenshotMode.decisionsResult
+    #else
     @State private var result: DecisionsResult?
+    #endif
     @State private var status = ""
     @State private var running: Task<Void, Never>?
     @State private var showingConsent = false
