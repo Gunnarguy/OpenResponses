@@ -6,7 +6,7 @@ Last verified commit: 89bf5e7 (unit tests 451, 2 skipped, 0 failures on this tre
 
 ## Objective
 
-Release 3.3 on iPhone, iPad and Mac. Both versions are Waiting for Review since 2026-12-19. Next: watch App Review, then close out 3.3 (CHANGELOG date, release notes doc, Notion, GitHub release) and decide whether the contrast fix needs its own build.
+Release 3.3 on iPhone, iPad and Mac. Both versions are Waiting for Review since 2026-12-19. Next: watch App Review, then close out 3.3 (CHANGELOG date, release notes doc, Notion, GitHub release) The contrast fix ships in the next version.
 
 ## Status
 
@@ -23,7 +23,7 @@ Release 3.3 on iPhone, iPad and Mac. Both versions are Waiting for Review since 
 
 What 3.3 contains: Ask Before Switching Models; promoted In-App Purchase and one Pro line in the chat; GPT-6.3 Astra in the catalog with no pro mode and no Ultrafast; Pro-only estimated cost per answer and conversation (`ModelPricing`); Get Last Answer shortcut (needs an unlocked device); locked share sheet and locked Ask shortcut queue the Pro page; new paywall and Settings copy; the lock alert's shutdown day read in UTC.
 
-Not in builds 69 and 70: the sent-message contrast fix (merged in 89bf5e7 after the submission). User bubble `#0066D6`, `Color.accessibleTint`, `Color.chipBackground`, DEBUG launch argument `-uiTest.colorScheme light|dark`.
+Not in builds 69 and 70: the sent-message contrast fix (merged in 89bf5e7 after the submission). Gunnar decided on 2026-12-19: "ship it in the next version", so 3.3 stays in review as submitted. User bubble `#0066D6`, `Color.accessibleTint`, `Color.chipBackground`, DEBUG launch argument `-uiTest.colorScheme light|dark`.
 
 ## Active Constraints
 
@@ -52,7 +52,6 @@ Not in builds 69 and 70: the sent-message contrast fix (merged in 89bf5e7 after 
 
 ## For Gunnar to decide
 
-- Whether to pull 3.3 and resubmit with the contrast fix, or ship it in the next version.
 - Subtitle proposal "GPT API Playground, Your Key" (not applied).
 - Screenshot headlines are the drafts in `docs/store-screenshots-plan.md`; screenshot 5's subline still says "GPT-6.2 Sol and Astra".
 - Price: hold USD 4.99, revisit 60 days after 3.3 (66 downloads and 1 purchase in 25 days).
