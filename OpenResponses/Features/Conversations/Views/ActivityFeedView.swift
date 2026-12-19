@@ -93,6 +93,7 @@ struct ActivityToggleButton: View {
                 Text("Details")
             }
             .font(.caption)
+            .foregroundStyle(Color.accessibleTint) // the system blue measured 3.25:1 on this material
             .padding(.horizontal, 10)
             .frame(minHeight: 44) // Apple's minimum tap target
             // The chat scrolls under this button; the capsule keeps it from sitting on message text.

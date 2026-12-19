@@ -120,6 +120,7 @@ final class OpenResponsesUITests: XCTestCase {
     /// contrast on a sent user bubble, white text on `Color.accentColor.opacity(0.8)` (3.05:1 in light mode). This
     /// audits the chat with the user's bubble and Explore's answer on screen, in both appearances.
     func testChatWithASentMessagePassesTheAccessibilityAuditInLightAndDarkMode() throws {
+        continueAfterFailure = true // report both appearances, not only the first that fails
         let device = XCUIDevice.shared
         let original = device.appearance
         defer { device.appearance = original }
@@ -128,7 +129,6 @@ final class OpenResponsesUITests: XCTestCase {
             let app = launch()
             device.appearance = appearance
             sleep(1)
-            print("APPEARANCE set=\(appearance.rawValue) now=\(device.appearance.rawValue)")
             sendTestMessage(app)
             // Audit after Explore's answer has finished; frames that are still streaming read as clipped text.
             let stop = app.buttons["stopStreamingButton"]

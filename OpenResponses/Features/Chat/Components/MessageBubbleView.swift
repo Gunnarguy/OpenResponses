@@ -193,8 +193,13 @@ struct MessageBubbleView: View {
                     Label("Delete", systemImage: "trash")
                 }
             }
-            .accessibilityElement(children: .combine)
+            // A user bubble is one element: its label reads the whole message, and Copy is an action. With
+            // `.combine` the bubble became a button that still exposed its text as a child, and the audit judged
+            // that white text as if on the white chat background (Xcode Cloud run 66, 2026-12-19), though the
+            // pixels are white on #0066D6 (5.4:1). Assistant bubbles keep `.combine` so links and tools stay reachable.
+            .accessibilityElement(children: message.role == .user ? .ignore : .combine)
             .accessibilityLabel(accessibilityLabel(for: message))
+            .accessibilityAction(named: Text("Copy message")) { copyToClipboard(message.text ?? "") }
             .accessibilityHint(accessibilityHint(for: message.role))
 
             if message.role == .user {

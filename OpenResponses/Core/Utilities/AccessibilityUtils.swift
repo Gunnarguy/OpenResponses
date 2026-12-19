@@ -111,6 +111,24 @@ extension Color {
     /// blue measures under 2:1.
     static let onUserBubble = Color.white.opacity(0.9)
 
+    /// Tinted caption text on light chips and material (the chat's Details button). The system blue on iOS 27.3,
+    /// #0088FF, measured 3.25:1 on that chip's #F5F6F5 material and failed the accessibility audit in Xcode Cloud
+    /// run 66 (2026-12-19). This is #005FCC in light mode (5.5:1 on #F5F6F5, 4.9:1 on the gray assistant bubble)
+    /// and #66B2FF in dark mode (5.1:1 on #3A3A3C, 7.6:1 on #1C1C1E).
+    #if os(macOS)
+    static let accessibleTint = Color(nsColor: NSColor(name: nil) { appearance in
+        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            ? NSColor(red: 0x66 / 255, green: 0xB2 / 255, blue: 1, alpha: 1)
+            : NSColor(red: 0, green: 0x5F / 255, blue: 0xCC / 255, alpha: 1)
+    })
+    #else
+    static let accessibleTint = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0x66 / 255, green: 0xB2 / 255, blue: 1, alpha: 1)
+            : UIColor(red: 0, green: 0x5F / 255, blue: 0xCC / 255, alpha: 1)
+    })
+    #endif
+
     /// Returns a color that is appropriate for text on top of the given background color.
     /// - Parameter backgroundColor: The background color.
     /// - Returns: A text color with good contrast against the background.
