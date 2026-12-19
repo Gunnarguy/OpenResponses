@@ -33,9 +33,9 @@ Not in builds 69 and 70: the sent-message contrast fix (merged in 89bf5e7 after 
 - 5 Mac screenshots are on the listing (`python3 scripts/asc/screenshots.py replace <dir> --mac --go`). The old 4, including a Pro page shot the new set lacks, are in `~/ASC/openresponses-3.3-assets/replaced-listing-screenshots/APP_DESKTOP/`.
 - Mac capture: `OPENFLAGS="" POS="180, 120" zsh scripts/screenshots/mac_capture.sh <dir> [scene ...]` from the Terminal panel. A sheet is already inside the main window's capture, so use `.w1.png` as `mac-<scene>.png`; for workbench use `.w2.png`.
 
-## Open decision (Gunnar, 2026-12-19)
+## Decided 2026-12-19: new Pro features go into 3.4
 
-- He asked whether Pro is enough to sell and wants more Pro features, possibly in 3.3. Proposed: spend tracking (simple, builds on stored usage) and compare models (hard, needs a live key). My advice: leave 3.3 in review, build both for 3.4; if 3.3, spend tracking only, which means pulling iOS too. No answer yet. Notion rows exist for both, Future Backlog.
+- Gunnar: "Eh fuck it I'll add them to 3.4." 3.3 stays in review as it is. 3.4 gets Pro spend tracking (simple, builds on stored usage) and Pro compare models (hard, needs a live key). Notion rows for both are on v3.4. Not started; plan it with him.
 
 ## Active Constraints
 
