@@ -3,7 +3,7 @@
 # Ported from OpenIntelligence's scripts/screenshots/mac_capture.sh on 2026-12-19. NOT RUN YET: see "What remains".
 #
 # Usage, from the Claude desktop app's Terminal panel (not the agent's Bash tool, see below):
-#   zsh scripts/screenshots/mac_capture.sh <raw_out_dir>
+#   zsh scripts/screenshots/mac_capture.sh <raw_out_dir> [scene ...]
 # then: python3 scripts/screenshots/compose_store_screenshots.py <raw_out_dir> <composed_dir>
 #
 # Build first, through the shared build lock:
@@ -71,10 +71,9 @@ shoot() { # name seconds args...
 }
 # "--screenshot YES": AppKit reads arguments as "-key value" pairs, and with a bare --screenshot the scene id was left
 # over and taken as a file to open, so the app opened no window (measured 2026-12-19).
-shoot model-lock 8 --screenshot YES --screenshot-scene model-lock
-shoot web-search 8 --screenshot YES --screenshot-scene web-search
-shoot request-inspector 8 --screenshot YES --screenshot-scene request-inspector
-shoot model-picker 8 --screenshot YES --screenshot-scene model-picker
-shoot workbench 8 --screenshot YES --screenshot-scene workbench
+shift
+for scene in ${@:-model-lock web-search request-inspector model-picker workbench}; do
+  shoot $scene 8 --screenshot YES --screenshot-scene $scene
+done
 pkill -f "$BIN"
 echo MAC_CAPTURE_DONE

@@ -123,6 +123,16 @@ final class ModelCatalogTests: XCTestCase {
     }
 
     /// The alert showed "January 13, 2027" for a 2027-01-14 shutdown in Pacific time (2026-12-19): the day is midnight UTC.
+    /// The Mac drew three of the alert's four buttons and left out Cancel (build 70, 2026-12-19). The Mac sheet draws
+    /// its buttons from this list, so Cancel has to be in it, last, with and without Keep Using.
+    func testTheModelSwitchPromptAlwaysOffersCancel() {
+        var request = ModelSwitchRequest(text: "hi", bypassMCPGate: false, fromModel: "gpt-4o", toModel: "gpt-6-luna", otherChanges: [])
+        XCTAssertEqual(request.choices, [.switchAndSend, .switchOnly, .cancel])
+        request.canKeep = true
+        XCTAssertEqual(request.choices, [.keep, .switchAndSend, .switchOnly, .cancel])
+        XCTAssertEqual(request.choices.map(request.label(for:)), ["Keep Using gpt-4o", "Switch and Send", "Switch Only", "Cancel"])
+    }
+
     func testAShutdownDayReadsTheSameInEveryTimeZone() {
         var utc = Calendar(identifier: .gregorian)
         utc.timeZone = TimeZone(identifier: "UTC")!

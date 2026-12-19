@@ -4,7 +4,7 @@
   "name": "Share sheet, Shortcuts and the Mac",
   "aliases": ["Share sheet", "share extension", "Shortcuts", "Siri", "App Intents", "Ask OpenResponses", "New Chat in OpenResponses", "Action button", "SharedInbox", "App Group", "New Chat menu command", "Command-Return", "Mac menu commands", "Get Last Answer"],
   "purpose": "Gets text and files into the chat from outside it: the OpenResponsesShare extension and the New Chat shortcut write to SharedInbox in the App Group, and the app opens them as a new unsent chat when it becomes active. Ask OpenResponses answers one question in the background with a preset, with client-run tools off. 3.3: Get Last Answer returns the newest conversation's last answer from the device, and only on an unlocked device; a locked shortcut or share sheet queues the Pro sheet. Also the app's menu commands (OpenResponsesCommands), used by the native Mac app and hardware keyboards.",
-  "revision": "174c456",
+  "revision": "d4caf55",
   "verified_on": "2026-12-19",
   "entry_points": ["AskOpenResponsesIntent", "NewChatIntent", "ShareViewController", "OpenResponsesCommands"],
   "files": [
@@ -19,7 +19,7 @@
     {"path": "OpenResponses/App/OpenResponsesApp.swift", "role": "shared", "blob": "5aba49928624ee2311715808320c4da0cb026240"},
     {"path": "OpenResponses/App/ContentView.swift", "role": "shared", "blob": "d844af00e4f0e3898e77822dd2df4da87c91a1e4"},
     {"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "role": "shared", "blob": "d7449b79905a365c815f9bbc917efd060666bef4"},
-    {"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "role": "shared", "blob": "a44edcca9b497e393ce4b5fb9a1b4b5fc4afe729"},
+    {"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "role": "shared", "blob": "d74df01bb09cee0b2af83ae3dc08ce4d2c367b7b"},
     {"path": "OpenResponsesTests/AppCompletionTests.swift", "role": "test", "blob": "c7027f7046a134f241d6046d55cdf1a291850a55"}
   ],
   "nodes": [
@@ -36,7 +36,7 @@
     {"id": "OpenResponsesCommands", "kind": "entry", "path": "OpenResponses/App/OpenResponsesApp.swift", "line": 94, "match": "struct OpenResponsesCommands: Commands {", "status": "VERIFIED"},
     {"id": "ContentView.takeSharedInboxOnActive", "kind": "function", "path": "OpenResponses/App/ContentView.swift", "line": 47, "match": "if phase == .active { viewModel.takeSharedInbox(); showPendingPaywall() }", "status": "VERIFIED"},
     {"id": "ChatViewModel.takeSharedInbox", "kind": "function", "path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "line": 5599, "match": "func takeSharedInbox(_ inbox: SharedInbox = .shared) {", "status": "VERIFIED"},
-    {"id": "ChatView.takeComposerDraft", "kind": "function", "path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 261, "match": "private func takeComposerDraft(_ draft: String?) {", "status": "VERIFIED"}
+    {"id": "ChatView.takeComposerDraft", "kind": "function", "path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 282, "match": "private func takeComposerDraft(_ draft: String?) {", "status": "VERIFIED"}
   ],
   "edges": [
     {"from": "NewChatIntent", "to": "SharedInbox", "type": "writes", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/App/Intents/OpenResponsesIntents.swift", "line": 308, "match": "try SharedInbox.shared.deliver(text: text ?? \"\", files: attached, source: \"shortcut\")"}]},

@@ -67,6 +67,8 @@ enum ModelLock {
 
 /// A send held by Ask Before Switching Models: the draft, the model it would have gone to, the replacement, and every
 /// other setting the switch would change.
+enum ModelSwitchChoice: Equatable { case keep, switchAndSend, switchOnly, cancel }
+
 struct ModelSwitchRequest: Identifiable, Equatable {
     let id = UUID()
     let text: String
@@ -82,6 +84,19 @@ struct ModelSwitchRequest: Identifiable, Equatable {
     var stillServed: Bool = false
 
     var title: String { canKeep ? "\(fromModel) is being retired" : "Switch to \(toModel)?" }
+
+    /// The choices the prompt offers, in order. Cancel is always the last one: the Mac sheet draws its buttons from
+    /// this list, after a four-button alert there dropped Cancel.
+    var choices: [ModelSwitchChoice] { (canKeep ? [.keep] : []) + [.switchAndSend, .switchOnly, .cancel] }
+
+    func label(for choice: ModelSwitchChoice) -> String {
+        switch choice {
+        case .keep: "Keep Using \(fromModel)"
+        case .switchAndSend: "Switch and Send"
+        case .switchOnly: "Switch Only"
+        case .cancel: "Cancel"
+        }
+    }
 
     var message: String {
         var lines: [String] = []

@@ -121,6 +121,26 @@ struct ChatView: View {
         }
         // Ask Before Switching Models: the held message is sent only from "Switch and Send". The binding never
         // clears the request itself, so a button's action always finds it.
+        #if os(macOS)
+        // On the Mac a SwiftUI alert with four buttons drew three and dropped Cancel (seen in build 70, 2026-12-19),
+        // so the Mac shows the same choices in a sheet. Escape or closing the sheet is Cancel.
+        .sheet(item: Binding(get: { viewModel.pendingModelSwitch }, set: { if $0 == nil { viewModel.declineModelSwitch() } })) { request in
+            ModelSwitchSheet(request: request) { choice in
+                switch choice {
+                case .keep:
+                    userInput = ""
+                    inputFocused = false
+                    viewModel.keepRetiringModel()
+                case .switchAndSend:
+                    userInput = ""
+                    inputFocused = false
+                    viewModel.approveModelSwitch(send: true)
+                case .switchOnly: viewModel.approveModelSwitch(send: false)
+                case .cancel: viewModel.declineModelSwitch()
+                }
+            }
+        }
+        #else
         .alert(
             viewModel.pendingModelSwitch?.title ?? "",
             isPresented: Binding(get: { viewModel.pendingModelSwitch != nil }, set: { _ in }),
@@ -143,6 +163,7 @@ struct ChatView: View {
         } message: { request in
             Text(request.message)
         }
+        #endif
         // Local Python: dismissing the sheet counts as "Don't Run".
         .sheet(item: $viewModel.pendingPythonRun, onDismiss: { viewModel.resolvePythonRun(approved: false) }) { request in
             PythonRunApprovalSheet(request: request) { approved in viewModel.resolvePythonRun(approved: approved) }

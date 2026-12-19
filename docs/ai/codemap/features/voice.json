@@ -4,7 +4,7 @@
   "name": "Voice mode",
   "aliases": ["realtime", "live", "gpt-live-1", "InlineVoiceView", "VoiceModeView", "VoiceModeSettingsSheet", "Start Voice Mode", "Voice Mode Settings", "Voice Barge-In", "Separate voice session"],
   "purpose": "Realtime bi-directional audio sessions using GPT-Live or GPT-Realtime over WebSockets.",
-  "revision": "72194c6",
+  "revision": "d4caf55",
   "verified_on": "2026-12-19",
   "entry_points": ["InlineVoiceView", "ChatInputView", "VoiceModeSettingsSheet"],
   "files": [
@@ -14,7 +14,7 @@
     {"path": "OpenResponses/Features/Chat/Views/VoiceModeSettingsSheet.swift", "role": "primary", "blob": "a23cc07ffbac87234460643a9d07db5f14eb0902"},
     {"path": "OpenResponses/Features/Chat/Components/InlineVoiceView.swift", "role": "primary", "blob": "3d9c226724349bcd26c3fca5c88a95d7bb0a12a6"},
     {"path": "OpenResponses/Features/Chat/Components/ChatInputView.swift", "role": "shared", "blob": "d67cab8cf1eab7bc8c955b00c01704ed774cb951"},
-    {"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "role": "shared", "blob": "a44edcca9b497e393ce4b5fb9a1b4b5fc4afe729"},
+    {"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "role": "shared", "blob": "d74df01bb09cee0b2af83ae3dc08ce4d2c367b7b"},
     {"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "role": "shared", "blob": "d7449b79905a365c815f9bbc917efd060666bef4"},
     {"path": "OpenResponses/Features/Settings/Views/ModernResponseSettings.swift", "role": "shared", "blob": "206b58a8f4eabae11e3cef29b746bc8474a71f4a"},
     {"path": "OpenResponses/Core/Models/CurrentModelCatalog.swift", "role": "shared", "blob": "f77dab2a6e52261d92f8e2e039d11f630ba0735f"},
@@ -50,8 +50,8 @@
     {"id": "RealtimeService.isPrivateOutput", "kind": "function", "path": "OpenResponses/Core/Services/RealtimeService.swift", "line": 96, "match": "nonisolated static func isPrivateOutput(_ ports: [AVAudioSession.Port]) -> Bool {", "status": "VERIFIED", "note": "Headphones, Bluetooth A2DP, HFP or LE only; the built-in speaker would feed the assistant's voice back into the microphone."}
   ],
   "edges": [
-    {"from": "ChatView", "type": "renders", "to": "InlineVoiceView", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 351, "match": "                InlineVoiceView(isPresented: $showingVoiceMode)"}]},
-    {"from": "ChatView", "type": "renders", "to": "ChatInputView", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 381, "match": "            ChatInputView("}]},
+    {"from": "ChatView", "type": "renders", "to": "InlineVoiceView", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 372, "match": "                InlineVoiceView(isPresented: $showingVoiceMode)"}]},
+    {"from": "ChatView", "type": "renders", "to": "ChatInputView", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 402, "match": "            ChatInputView("}]},
     {"from": "ChatInputView", "type": "calls", "to": "InlineVoiceView", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Components/ChatInputView.swift", "line": 155, "match": "                    onStartVoiceMode()"}], "note": "Waveform button triggers onStartVoiceMode callback that displays InlineVoiceView"},
     {"from": "InlineVoiceView", "type": "calls", "to": "RealtimeService.connect", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Components/InlineVoiceView.swift", "line": 129, "match": "        service.connect("}]},
     {"from": "InlineVoiceView", "type": "reads", "to": "defaults:realtime_model", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Components/InlineVoiceView.swift", "line": 14, "match": "    @AppStorage(\"realtime_model\") private var realtimeModel: String = \"gpt-realtime-2.1\""}]},

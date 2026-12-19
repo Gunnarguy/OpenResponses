@@ -4,12 +4,12 @@
   "name": "Voice Notes",
   "aliases": ["microphone button", "transcribe", "gpt-transcribe", "message field", "audio", "Microphone Access Required", "Allow & Send", "Before You Send", "Voice Note"],
   "purpose": "Records voice notes using the microphone button and transcribes them with gpt-transcribe into the message input field after data-sharing consent.",
-  "revision": "72194c6",
+  "revision": "d4caf55",
   "verified_on": "2026-12-19",
   "entry_points": ["ChatView", "ChatInputView"],
   "files": [
     {"path": "OpenResponses/Core/Services/VoiceRecorderService.swift", "role": "primary", "blob": "c426b498cdb1fa6dd636d36597d6f0f3710cd84d"},
-    {"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "role": "shared", "blob": "a44edcca9b497e393ce4b5fb9a1b4b5fc4afe729"},
+    {"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "role": "shared", "blob": "d74df01bb09cee0b2af83ae3dc08ce4d2c367b7b"},
     {"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "role": "shared", "blob": "d7449b79905a365c815f9bbc917efd060666bef4"},
     {"path": "OpenResponses/Core/Services/OpenAIService.swift", "role": "shared", "blob": "3011d3eabe63d5f3c25de997f77349a99c37ec0a"},
     {"path": "OpenResponses/Features/Chat/Components/ChatInputView.swift", "role": "shared", "blob": "d67cab8cf1eab7bc8c955b00c01704ed774cb951"},
@@ -36,8 +36,8 @@
     {"id": "OpenAIServiceTests", "kind": "test", "path": "OpenResponsesTests/OpenAIServiceTests.swift", "line": 13, "match": "final class OpenAIServiceTests: XCTestCase {", "status": "VERIFIED"}
   ],
   "edges": [
-    {"from": "ChatView", "to": "ChatInputView", "type": "renders", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 381, "match": "            ChatInputView("}]},
-    {"from": "ChatView", "to": "ChatViewModel.transcribeVoiceNote", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 397, "match": "                        guard let text = await viewModel.transcribeVoiceNote(audioData), !text.isEmpty else { return }"}]},
+    {"from": "ChatView", "to": "ChatInputView", "type": "renders", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 402, "match": "            ChatInputView("}]},
+    {"from": "ChatView", "to": "ChatViewModel.transcribeVoiceNote", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 418, "match": "                        guard let text = await viewModel.transcribeVoiceNote(audioData), !text.isEmpty else { return }"}]},
     {"from": "ChatInputView", "to": "VoiceRecorderService", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Components/ChatInputView.swift", "line": 128, "match": "                                voiceRecorder.startRecording { data in"}]},
     {"from": "ChatViewModel.transcribeVoiceNote", "to": "ChatViewModel.hasApprovedAIDataSharingConsent", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "line": 512, "match": "        guard hasApprovedAIDataSharingConsent else {"}]},
     {"from": "ChatViewModel.hasApprovedAIDataSharingConsent", "to": "defaults:aiDataSharingConsentVersion", "type": "reads", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "line": 493, "match": "        UserDefaults.standard.integer(forKey: AppFeatureFlags.aiDataSharingConsentVersionKey) >= AppFeatureFlags.aiDataSharingConsentVersion"}]},

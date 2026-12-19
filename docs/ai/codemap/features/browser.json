@@ -4,7 +4,7 @@
   "name": "On-device browser and computer use",
   "aliases": ["On-device browser", "computer use", "live browser", "BrowserExecution", "ComputerService", "SafetyApprovalSheet", "Review required", "Approve & Continue", "Safety checks", "Strict Mode"],
   "purpose": "Provides sandboxed browser automation and capture loops for the assistant to interact with websites on-device.",
-  "revision": "72194c6",
+  "revision": "d4caf55",
   "verified_on": "2026-12-19",
   "entry_points": ["SafetyApprovalSheet", "SettingsHomeView", "ChatView"],
   "files": [
@@ -13,7 +13,7 @@
     {"path": "OpenResponses/Core/Services/BrowserDOM.swift", "role": "primary", "blob": "9bdaec8f9cf312d4b1fd5467324e3aa25de0603a"},
     {"path": "OpenResponses/Core/Models/ComputerModels.swift", "role": "primary", "blob": "2e4827d8aaf13e3df016ea412da9e4e2019805e7"},
     {"path": "OpenResponses/Features/Chat/Components/SafetyApprovalSheet.swift", "role": "primary", "blob": "f8207be6b43c6f47f6a19c3e47704e27a2396045"},
-    {"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "role": "shared", "blob": "a44edcca9b497e393ce4b5fb9a1b4b5fc4afe729"},
+    {"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "role": "shared", "blob": "d74df01bb09cee0b2af83ae3dc08ce4d2c367b7b"},
     {"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "role": "shared", "blob": "d7449b79905a365c815f9bbc917efd060666bef4"},
     {"path": "OpenResponses/Features/Settings/Views/SettingsHomeView.swift", "role": "shared", "blob": "4a6f96b05681a8ad855e7c595ff8d8b3241f3e78"},
     {"path": "OpenResponses/Core/Services/OpenAIService.swift", "role": "shared", "blob": "3011d3eabe63d5f3c25de997f77349a99c37ec0a"},
@@ -48,7 +48,7 @@
     {"id": "test:OpenResponsesComputerTests", "kind": "test", "path": "OpenResponsesTests/OpenResponsesTests.swift", "line": 473, "match": "    func testComputerServiceBuildsDirectSearchResultURLs() {", "status": "VERIFIED"}
   ],
   "edges": [
-    {"from": "ChatView", "type": "renders", "to": "SafetyApprovalSheet", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 158, "match": "            SafetyApprovalSheet()"}]},
+    {"from": "ChatView", "type": "renders", "to": "SafetyApprovalSheet", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 179, "match": "            SafetyApprovalSheet()"}]},
     {"from": "SafetyApprovalSheet", "type": "reads", "to": "ChatViewModel.pendingSafetyApproval", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Components/SafetyApprovalSheet.swift", "line": 17, "match": "            if let request = viewModel.pendingSafetyApproval {"}]},
     {"from": "SafetyApprovalSheet", "type": "calls", "to": "ChatViewModel.approveSafetyChecks", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Components/SafetyApprovalSheet.swift", "line": 89, "match": "                    viewModel.approveSafetyChecks()"}]},
     {"from": "SafetyApprovalSheet", "type": "calls", "to": "ChatViewModel.denySafetyChecks", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Components/SafetyApprovalSheet.swift", "line": 81, "match": "                    viewModel.denySafetyChecks()"}]},

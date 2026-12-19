@@ -4,7 +4,7 @@
   "name": "Files and vector stores",
   "aliases": ["file manager", "upload", "indexing status", "Vector Store", "FileManagerView", "VectorStoreSmartUploadView", "VectorStoreQuickToggle", "Manage Vector Stores", "Create New Vector Store"],
   "purpose": "Manages file uploads, vector stores, indexing status, and pagination for knowledge retrieval.",
-  "revision": "72194c6",
+  "revision": "d4caf55",
   "verified_on": "2026-12-19",
   "entry_points": ["FileManagerView", "VectorStoreQuickToggle", "VectorStoreSmartUploadView"],
   "files": [
@@ -15,7 +15,7 @@
     {"path": "OpenResponses/Core/Services/ResourcePagination.swift", "role": "primary", "blob": "5d478f1f4155dd12568fd28109a3ce3ec71610c2"},
     {"path": "OpenResponses/Core/Services/OpenAIService.swift", "role": "shared", "blob": "3011d3eabe63d5f3c25de997f77349a99c37ec0a"},
     {"path": "OpenResponses/Features/Settings/Views/SettingsHomeView.swift", "role": "shared", "blob": "4a6f96b05681a8ad855e7c595ff8d8b3241f3e78"},
-    {"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "role": "shared", "blob": "a44edcca9b497e393ce4b5fb9a1b4b5fc4afe729"},
+    {"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "role": "shared", "blob": "d74df01bb09cee0b2af83ae3dc08ce4d2c367b7b"},
     {"path": "OpenResponses/Core/Models/Prompt.swift", "role": "shared", "blob": "da617af0c36bf5bac505604cedea1fee3ede2bd9"},
     {"path": "OpenResponsesTests/AppCompletionTests.swift", "role": "test", "blob": "c7027f7046a134f241d6046d55cdf1a291850a55"},
     {"path": "OpenResponsesTests/PromptPersistenceTests.swift", "role": "test", "blob": "03e608982f9be8a8e2104ac758b0d6bcbb5ffb6e"}
@@ -48,8 +48,8 @@
   ],
   "edges": [
     {"from": "ChatView", "type": "renders", "to": "VectorStoreQuickToggle", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 30, "match": "            VectorStoreQuickToggle()"}]},
-    {"from": "ChatView", "type": "renders", "to": "VectorStoreSmartUploadView", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 189, "match": "            VectorStoreSmartUploadView("}]},
-    {"from": "ChatView", "type": "renders", "to": "FileManagerView", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 210, "match": "            FileManagerView(initialTab: .vectorStores)"}]},
+    {"from": "ChatView", "type": "renders", "to": "VectorStoreSmartUploadView", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 210, "match": "            VectorStoreSmartUploadView("}]},
+    {"from": "ChatView", "type": "renders", "to": "FileManagerView", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 231, "match": "            FileManagerView(initialTab: .vectorStores)"}]},
     {"from": "SettingsHomeView", "type": "renders", "to": "FileManagerView", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Settings/Views/SettingsHomeView.swift", "line": 79, "match": "            FileManagerView()"}]},
     {"from": "VectorStoreQuickToggle", "type": "renders", "to": "FileManagerView", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Components/VectorStoreQuickToggle.swift", "line": 132, "match": "            FileManagerView(initialTab: .vectorStores)"}]},
     {"from": "VectorStoreQuickToggle", "type": "reads", "to": "prompt:selectedVectorStoreIds", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Components/VectorStoreQuickToggle.swift", "line": 140, "match": "        .onChange(of: viewModel.activePrompt.selectedVectorStoreIds) { _, _ in"}]},
