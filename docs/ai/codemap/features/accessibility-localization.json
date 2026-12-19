@@ -4,18 +4,18 @@
   "name": "Accessibility and Localization",
   "aliases": ["Message input", "Send message", "Stop streaming", "Add preset", "Edit mode", "API Key", "Type your message here to chat with the AI assistant"],
   "purpose": "Accessibility helpers, hints, identifiers, UI test hooks, localized string catalog, and Info.plist privacy build descriptions.",
-  "revision": "b8d59c8",
-  "verified_on": "2026-12-18",
+  "revision": "95bdafd",
+  "verified_on": "2026-12-19",
   "entry_points": ["AccessibilityUtils", "View.accessibilityConfiguration", "LocalizableStrings"],
   "files": [
-    {"path": "OpenResponses/Core/Utilities/AccessibilityUtils.swift", "role": "primary", "blob": "cc45e2eb84eab248d880ea812cb149eec28ef8d4"},
+    {"path": "OpenResponses/Core/Utilities/AccessibilityUtils.swift", "role": "primary", "blob": "395877f589861bbc5434ad88d7c55a993285bf78"},
     {"path": "OpenResponses/Resources/Localization/Localizable.xcstrings", "role": "primary", "blob": "6c8bc621f6e7b1d0fa69dab254ead520276f8751"},
     {"path": "OpenResponses.xcodeproj/project.pbxproj", "role": "shared", "blob": "be17e81f70858317e2120812238e9e48cbdf19d2"},
     {"path": "OpenResponses/Features/Chat/Components/ChatInputView.swift", "role": "shared", "blob": "d67cab8cf1eab7bc8c955b00c01704ed774cb951"},
     {"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "role": "shared", "blob": "a44edcca9b497e393ce4b5fb9a1b4b5fc4afe729"},
     {"path": "OpenResponses/Features/Settings/Views/SettingsHomeView.swift", "role": "shared", "blob": "1525896ae682a54f08707fc890c855430e5bd492"},
     {"path": "OpenResponses/Features/Chat/Views/PromptLibraryView.swift", "role": "shared", "blob": "91456a328ad4613c6f549ddcb096201745f78fdc"},
-    {"path": "OpenResponsesUITests/OpenResponsesUITests.swift", "role": "test", "blob": "b280bbcd54c05e2f1d92a7b57fd3d747a788e72c"},
+    {"path": "OpenResponsesUITests/OpenResponsesUITests.swift", "role": "test", "blob": "064338ea32c8427898535a21ae9983dfe698ea7f"},
     {"path": "scripts/ui_tests.sh", "role": "shared", "blob": "848190c93e102a52938e9c438f40e205b3c1c63d"}
   ],
   "nodes": [
@@ -23,7 +23,7 @@
     {"id": "AccessibilityUtils.Identifier", "kind": "util", "path": "OpenResponses/Core/Utilities/AccessibilityUtils.swift", "line": 6, "match": "    enum Identifier {", "status": "VERIFIED"},
     {"id": "AccessibilityUtils.Hint", "kind": "util", "path": "OpenResponses/Core/Utilities/AccessibilityUtils.swift", "line": 28, "match": "    enum Hint {", "status": "VERIFIED"},
     {"id": "View.accessibilityConfiguration", "kind": "function", "path": "OpenResponses/Core/Utilities/AccessibilityUtils.swift", "line": 55, "match": "    func accessibilityConfiguration(", "status": "VERIFIED"},
-    {"id": "AccessibilityConfigurationModifier", "kind": "util", "path": "OpenResponses/Core/Utilities/AccessibilityUtils.swift", "line": 117, "match": "struct AccessibilityConfigurationModifier: ViewModifier {", "status": "VERIFIED"},
+    {"id": "AccessibilityConfigurationModifier", "kind": "util", "path": "OpenResponses/Core/Utilities/AccessibilityUtils.swift", "line": 153, "match": "struct AccessibilityConfigurationModifier: ViewModifier {", "status": "VERIFIED"},
     {"id": "PromptLibraryView", "kind": "view", "path": "OpenResponses/Features/Chat/Views/PromptLibraryView.swift", "line": 4, "match": "struct PromptLibraryView: View {", "status": "VERIFIED"},
     {"id": "LocalizableStrings", "kind": "resource", "path": "OpenResponses/Resources/Localization/Localizable.xcstrings", "line": 2, "match": "  \"sourceLanguage\" : \"en\",", "status": "VERIFIED"},
     {"id": "INFOPLIST_KEY_NSCameraUsageDescription", "kind": "config", "path": "OpenResponses.xcodeproj/project.pbxproj", "line": 774, "match": "\t\t\t\tINFOPLIST_KEY_NSCameraUsageDescription = \"Used to take photos and send them to the assistant for analysis.\";", "status": "VERIFIED"},
@@ -33,10 +33,12 @@
     {"id": "INFOPLIST_KEY_NSRemindersFullAccessUsageDescription", "kind": "config", "path": "OpenResponses.xcodeproj/project.pbxproj", "line": 781, "match": "\t\t\t\tINFOPLIST_KEY_NSRemindersFullAccessUsageDescription = \"Used to read and manage reminders when you ask the assistant.\";", "status": "VERIFIED"},
     {"id": "test:OpenResponsesUITests", "kind": "test", "path": "OpenResponsesUITests/OpenResponsesUITests.swift", "line": 13, "match": "final class OpenResponsesUITests: XCTestCase {", "status": "VERIFIED"},
     {"id": "Color.accessibleSecondaryText", "kind": "util", "path": "OpenResponses/Core/Utilities/AccessibilityUtils.swift", "line": 99, "match": "static let accessibleSecondaryText = Color(uiColor: UIColor { traits in", "status": "VERIFIED", "note": "At least 4.5:1 contrast in both appearances; `.secondary` measures about 3.5:1 on white."},
-    {"id": "OpenResponsesUITests.audit", "kind": "test", "path": "OpenResponsesUITests/OpenResponsesUITests.swift", "line": 47, "match": "private func audit(_ app: XCUIApplication, _ types: XCUIAccessibilityAuditType = .all, screen: String) throws {", "status": "VERIFIED", "note": "performAccessibilityAudit on chat (empty, and with a sent message in light and dark mode), settings, conversations and the largest text size; skips 'nearly passed' warnings and navigation-bar chrome. Run with scripts/ui_tests.sh (fresh install)."},
+    {"id": "OpenResponsesUITests.audit", "kind": "test", "path": "OpenResponsesUITests/OpenResponsesUITests.swift", "line": 47, "match": "private func audit(_ app: XCUIApplication, _ types: XCUIAccessibilityAuditType = .all, screen: String) throws {", "status": "VERIFIED", "note": "performAccessibilityAudit on chat (empty, and with a sent message in light and dark mode), settings, conversations and the largest text size; skips 'nearly passed' warnings and navigation-bar chrome. Run with scripts/ui_tests.sh (fresh install). Skips chat text scrolled wholly outside the chat scroll view (it lies under the opaque top bar); text in the bar itself is still audited."},
     {"id": "Color.userBubbleBackground", "kind": "util", "path": "OpenResponses/Core/Utilities/AccessibilityUtils.swift", "line": 108, "match": "static let userBubbleBackground = Color(red: 0, green: 0x66 / 255, blue: 0xD6 / 255)", "status": "VERIFIED", "note": "Solid #0066D6 behind the user's sent bubble, 5.4:1 with white text in both appearances. Replaced accentColor at 0.8 opacity (3.05:1 on the light chat background), which the audit failed on 2026-12-18."},
     {"id": "Color.onUserBubble", "kind": "util", "path": "OpenResponses/Core/Utilities/AccessibilityUtils.swift", "line": 112, "match": "static let onUserBubble = Color.white.opacity(0.9)", "status": "VERIFIED", "note": "Copy, share and more icons on the user bubble; `.secondary` there measures under 2:1."},
-    {"id": "test:chatWithASentMessageAudit", "kind": "test", "path": "OpenResponsesUITests/OpenResponsesUITests.swift", "line": 110, "match": "func testChatWithASentMessagePassesTheAccessibilityAuditInLightAndDarkMode() throws {", "status": "VERIFIED", "note": "Sends 'Hello from the UI test' in Explore mode, waits for the answer to finish, and audits the chat with XCUIDevice.appearance light, then dark."}
+    {"id": "Color.accessibleTint", "kind": "util", "path": "OpenResponses/Core/Utilities/AccessibilityUtils.swift", "line": 125, "match": "    static let accessibleTint = Color(uiColor: UIColor { traits in", "status": "VERIFIED", "note": "Tinted caption text on light chips: #005FCC light, #66B2FF dark. On Color.chipBackground it measures 5.4:1 light and 7.6:1 dark. Used by the chat's Details button (ActivityToggleButton)."},
+    {"id": "Color.chipBackground", "kind": "util", "path": "OpenResponses/Core/Utilities/AccessibilityUtils.swift", "line": 137, "match": "    static let chipBackground = Color(uiColor: .secondarySystemBackground)", "status": "VERIFIED", "note": "Solid chip fill behind accessibleTint text (secondarySystemBackground). The Details chip moved off .regularMaterial, on which the audit failed its text on iOS 27.3 (Xcode Cloud runs 66 to 68)."},
+    {"id": "test:chatWithASentMessageAudit", "kind": "test", "path": "OpenResponsesUITests/OpenResponsesUITests.swift", "line": 138, "match": "func testChatWithASentMessagePassesTheAccessibilityAuditInLightAndDarkMode() throws {", "status": "VERIFIED", "note": "Audits a new chat with a sent bubble and Explore's answer, scrolled to the bottom, once with -uiTest.colorScheme light and once dark (XCUIDevice.appearance left the screen light on iOS 27 simulators). Passed in both in Xcode Cloud run 71 (iPhone 17, iOS 27.3)."}
   ],
   "edges": [
     {"from": "chat-ui:ChatInputView", "to": "AccessibilityUtils.Identifier", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Components/ChatInputView.swift", "line": 187, "match": "                    identifier: AccessibilityUtils.Identifier.chatInput"}]},
@@ -53,8 +55,8 @@
     {"from": "onboarding-keys:SettingsHomeView", "to": "View.accessibilityConfiguration", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Settings/Views/SettingsHomeView.swift", "line": 692, "match": "    .accessibilityConfiguration("}]},
     {"from": "View.accessibilityConfiguration", "to": "AccessibilityConfigurationModifier", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Core/Utilities/AccessibilityUtils.swift", "line": 62, "match": "            .modifier(AccessibilityConfigurationModifier("}]},
     {"from": "AccessibilityUtils", "to": "test:OpenResponsesUITests", "type": "tested_by", "status": "INFERRED", "evidence": [{"path": "OpenResponsesUITests/OpenResponsesUITests.swift", "line": 26, "match": "        app.launch()"}], "note": "the UI test launches the app; no assertion names an accessibility identifier"},
-    {"from": "AccessibilityUtils", "type": "tested_by", "to": "test:OpenResponsesUITests", "status": "VERIFIED", "evidence": [{"path": "OpenResponsesUITests/OpenResponsesUITests.swift", "line": 64, "match": "func testChatScreenPassesTheAccessibilityAudit() throws {"}]},
-    {"from": "Color.userBubbleBackground", "to": "test:chatWithASentMessageAudit", "type": "tested_by", "status": "VERIFIED", "evidence": [{"path": "OpenResponsesUITests/OpenResponsesUITests.swift", "line": 110, "match": "func testChatWithASentMessagePassesTheAccessibilityAuditInLightAndDarkMode() throws {"}]}
+    {"from": "AccessibilityUtils", "type": "tested_by", "to": "test:OpenResponsesUITests", "status": "VERIFIED", "evidence": [{"path": "OpenResponsesUITests/OpenResponsesUITests.swift", "line": 90, "match": "func testChatScreenPassesTheAccessibilityAudit() throws {"}]},
+    {"from": "Color.userBubbleBackground", "to": "test:chatWithASentMessageAudit", "type": "tested_by", "status": "VERIFIED", "evidence": [{"path": "OpenResponsesUITests/OpenResponsesUITests.swift", "line": 138, "match": "func testChatWithASentMessagePassesTheAccessibilityAuditInLightAndDarkMode() throws {"}]}
   ],
   "docs": [
     {"path": "docs/AccessibilityAudit.md", "section": "Top", "quote": "# Accessibility Audit Checklist", "claim": "Accessibility checklist is provided.", "status": "CONFIRMED", "evidence": {"path": "OpenResponses/Core/Utilities/AccessibilityUtils.swift", "line": 4, "match": "enum AccessibilityUtils {"}, "note": "Checklist guides accessibility implementation in the app via utils."}

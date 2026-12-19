@@ -4,8 +4,8 @@
   "name": "Diagnostics",
   "aliases": ["Request Inspector", "Activity Feed", "Debug Console", "API Inspector", "API Request Preview", "Validation Warnings"],
   "purpose": "Diagnostics: logging and credential/URL redaction, in-app analytics records, live activity feed, request payload inspection, and debug console.",
-  "revision": "1a94f49",
-  "verified_on": "2026-12-03",
+  "revision": "95bdafd",
+  "verified_on": "2026-12-19",
   "entry_points": ["RequestInspectorView", "ActivityFeedView"],
   "files": [
     {"path": "OpenResponses/App/AppLogger.swift", "role": "primary", "blob": "894359b9497264bc01e990a2bc3eab989ceda14c"},
@@ -13,14 +13,14 @@
     {"path": "OpenResponses/Features/DebugTools/Views/DebugConsoleView.swift", "role": "primary", "blob": "2e754bdec21583da1b7e4db01960588086e14ccd"},
     {"path": "OpenResponses/Features/DebugTools/Views/APIInspectorView.swift", "role": "primary", "blob": "09718d92dfcc90dea1e4c6123aa2aebfe8170b04"},
     {"path": "OpenResponses/Features/Chat/Components/RequestInspectorView.swift", "role": "primary", "blob": "dc5a25a54d64e9fefe72c0e2b13166c7f7c9cade"},
-    {"path": "OpenResponses/Features/Conversations/Views/ActivityFeedView.swift", "role": "primary", "blob": "1dfe7a468132af983ff81f3eb9563a7ce71e3579"},
+    {"path": "OpenResponses/Features/Conversations/Views/ActivityFeedView.swift", "role": "primary", "blob": "38dd9065a73d4f72613f6c93d67ba9e48d4ef532"},
     {"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "role": "primary", "blob": "dff7b5abb4274537d09d3036074bd9dae30da024"},
     {"path": "OpenResponsesTests/AppLoggerTests.swift", "role": "test", "blob": "24f9d38c628f8ed71d0d8986dac68ce77d890a81"},
     {"path": "OpenResponsesTests/URLRedactionTests.swift", "role": "test", "blob": "a266d28248dc860e3c833a74b6e8250a6ae5d7a5"}
   ],
   "nodes": [
     {"id": "RequestInspectorView", "kind": "view", "path": "OpenResponses/Features/Chat/Components/RequestInspectorView.swift", "line": 5, "match": "struct RequestInspectorView: View {", "status": "VERIFIED"},
-    {"id": "ActivityFeedView", "kind": "view", "path": "OpenResponses/Features/Conversations/Views/ActivityFeedView.swift", "line": 11, "match": "struct ActivityFeedView: View {", "status": "VERIFIED"},
+    {"id": "ActivityFeedView", "kind": "view", "path": "OpenResponses/Features/Conversations/Views/ActivityFeedView.swift", "line": 11, "match": "struct ActivityFeedView: View {", "status": "VERIFIED", "note": "Its ActivityToggleButton (the Details chip) uses Color.accessibleTint on Color.chipBackground."},
     {"id": "DebugConsoleView", "kind": "view", "path": "OpenResponses/Features/DebugTools/Views/DebugConsoleView.swift", "line": 6, "match": "struct DebugConsoleView: View {", "status": "VERIFIED"},
     {"id": "APIInspectorView", "kind": "view", "path": "OpenResponses/Features/DebugTools/Views/APIInspectorView.swift", "line": 4, "match": "struct APIInspectorView: View {", "status": "VERIFIED"},
     {"id": "AppLogger", "kind": "service", "path": "OpenResponses/App/AppLogger.swift", "line": 8, "match": "enum AppLogger: Sendable {", "status": "VERIFIED"},
@@ -41,7 +41,7 @@
   ],
   "edges": [
     {"from": "chat-ui:ChatStatusBar", "to": "RequestInspectorView", "type": "renders", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Components/ChatStatusBar.swift", "line": 96, "match": "            RequestInspectorView(userMessage: \"Preview\")"}]},
-    {"from": "chat-ui:ChatView", "to": "ActivityFeedView", "type": "renders", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 285, "match": "                ActivityFeedView(lines: viewModel.activityLines, onClear: {"}]},
+    {"from": "chat-ui:ChatView", "to": "ActivityFeedView", "type": "renders", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 331, "match": "                ActivityFeedView(lines: viewModel.activityLines, onClear: {"}]},
     {"from": "RequestInspectorView", "to": "feature:request-settings", "type": "reads", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Components/RequestInspectorView.swift", "line": 172, "match": "        let prompt = viewModel.activePrompt"}], "note": "reads ChatViewModel.activePrompt, the preset being edited"},
     {"from": "chat-turn#ChatViewModel.sendUserMessage", "to": "AnalyticsService.trackEvent", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "line": 1386, "match": "        AnalyticsService.shared.trackEvent("}]},
     {"from": "feature:chat-turn", "to": "AnalyticsService.logAPIRequest", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Core/Services/OpenAIService.swift", "line": 113, "match": "        AnalyticsService.shared.logAPIRequest("}]},
