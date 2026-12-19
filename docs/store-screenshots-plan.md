@@ -1,6 +1,6 @@
 # Plan: themed App Store screenshots for OpenResponses 3.3
 
-Written 2026-12-09.  Nothing here has started.  Gunnar says when to go.
+Written 2026-12-09.  Done on 2026-12-19 for iPhone and iPad: 23 composed screenshots are on the 3.3 listing (iPhone 6.9 inch 8, iPhone 6.5 inch 8, iPad 12.9 inch 7), made with `scripts/screenshots/` and uploaded with `scripts/asc/screenshots.py`.  Not done: the Mac set (still 4 plain captures; `mac_capture.sh` was never run), and the headlines are still this plan's drafts for Gunnar to reword.  Copies: `~/ASC/openresponses-3.3-assets/`.  The rest of this file is the plan as written.
 
 ## Where it stands
 
