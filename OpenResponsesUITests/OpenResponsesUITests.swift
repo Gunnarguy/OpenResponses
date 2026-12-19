@@ -45,7 +45,7 @@ final class OpenResponsesUITests: XCTestCase {
     /// failed: "nearly passed" contrast warnings, system navigation-bar chrome the app does not draw, and the
     /// label-frame quirk above.
     private func audit(_ app: XCUIApplication, _ types: XCUIAccessibilityAuditType = .all, screen: String) throws {
-        var issues: [String] = []
+        var found: [(text: String, type: XCUIElement.ElementType, label: String, frame: CGRect)] = []
         let bars = app.navigationBars.allElementsBoundByIndex.map(\.frame)
         try app.performAccessibilityAudit(for: types) { issue in
             let frame = issue.element?.frame ?? .zero
@@ -56,9 +56,23 @@ final class OpenResponsesUITests: XCTestCase {
             let quirk = self.knownLabelFrameQuirks.contains(label)
             print("AUDIT [\(screen)]\(systemChrome ? " (navigation bar)" : warning ? " (warning)" : quirk ? " (known quirk)" : "") \(issue.compactDescription): \(element)")
             print("AUDIT DETAIL [\(screen)] \(issue.detailedDescription)")
-            if !systemChrome && !warning && !quirk { issues.append("[\(screen)] \(issue.compactDescription): \(element)") }
+            if !systemChrome && !warning && !quirk {
+                found.append(("[\(screen)] \(issue.compactDescription): \(element)", issue.element?.elementType ?? .any, label, frame))
+            }
             return true
         }
+        // Chat text scrolled wholly outside the chat's scroll view is not on screen: it sits under the opaque top bar,
+        // and the audit judges it against that bar (a sent bubble at y = 115 under a bar that ends at y = 205, Xcode
+        // Cloud run 68). Only descendants of the chat scroll view are skipped, so the bar's own text is still audited.
+        let chat = app.scrollViews.allElementsBoundByIndex.max { $0.frame.height < $1.frame.height }
+        let issues = found.filter { item in
+            guard let chat, !item.frame.isEmpty, !item.label.isEmpty,
+                  item.frame.maxY <= chat.frame.minY || item.frame.minY >= chat.frame.maxY else { return true }
+            let inChat = chat.descendants(matching: item.type).matching(NSPredicate(format: "label == %@", item.label))
+                .allElementsBoundByIndex.contains { $0.frame == item.frame }
+            if inChat { print("AUDIT [\(screen)] (scrolled out of view) \(item.text)") }
+            return !inChat
+        }.map(\.text)
         if !issues.isEmpty {
             // What the audit saw, so a failure can be checked against the pixels it sampled.
             let shot = XCTAttachment(screenshot: app.screenshot())
