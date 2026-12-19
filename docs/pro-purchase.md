@@ -33,9 +33,35 @@ Price: USD 4.99 (Gunnar, 2026-11-21), chosen after the session data below. Chang
 - A shortcut checks the cached flag and, when it says locked, asks StoreKit directly before refusing, so a purchase made on another device works before the app has run.
 - App Review Guideline 3.1.1 (read 2026-11-21): unlocking features must use In-App Purchase, and restorable purchases need a restore mechanism. Both are met.
 
+## Where the app mentions Pro (3.3)
+
+Until 3.3, Pro showed only in Settings and where a locked feature was tapped. The first purchase (2026-12-14, Belgium) came
+from someone who had used the app for 32 days, and in the 25 days after Pro went on sale the app had 66 first-time
+downloads and 1 purchase (~/ASC archive, read 2026-12-18). 3.3 adds two places, at Gunnar's word (2026-12-18: "Add both
+to 3.3"):
+
+- **One line in the chat, once** (`ProTipService`, `ChatView.proTipLine`). After the third answer that finished cleanly
+  with the person's own key, counted from 3.3 on, a line above the message field says what Pro adds and its price from the
+  App Store, with See Pro and Close. Marked shown the moment it appears and never shown again on that device. Never while
+  Pro is unlocked, in Explore Demo or under tests, and never on the answer that also asks for a rating; it waits for the
+  next clean answer. It goes away on Close, on See Pro or when the next message is sent. "Clean" is
+  `ReviewPromptService.outcome`, so both count the same answers. On the Mac it names only the Shortcuts app (no share
+  extension there, and no App Shortcuts phrases for Siri). A screenshot mode, when it is added, has to keep it hidden.
+- **Purchases started on the App Store** (`ProStore.receive`). With Pro promoted on the product page, a purchase the person
+  starts there arrives in `PurchaseIntent.intents` (iOS 16.4, macOS 14.4; the Mac app's minimum is 14.0, so it listens only
+  from 14.4). Per Apple's "Supporting promoted Apple In-App Purchases in your app" (read 2026-12-18): it is completed with
+  `purchase(options:)`; one made while onboarding is open is held and completed when onboarding ends; when Pro is already
+  unlocked nothing is bought and the Pro sheet says so. After a purchase the Pro sheet shows the result. Apple requires this
+  code before an In-App Purchase can be promoted. The promotion itself (a promotional image, then turning it on under App
+  Store Promotions) is set up in App Store Connect and is not done yet.
+
+To try an App Store purchase by hand on a device (Apple's "Testing promoted Apple In-App Purchases", read 2026-12-18):
+open `itms-services://?action=purchaseIntent&bundleId=Gunndamental.OpenResponses&productIdentifier=Gunndamental.OpenResponses.pro`
+from an email or a message to yourself. The app opens and receives the purchase as if it had been started on the App Store.
+
 ## Local testing
 
-`Config/OpenResponsesPro.storekit` holds the product at USD 4.99. `ProAccessTests` (end of `OpenResponsesTests/OpenAIServiceTests.swift`) loads it with `SKTestSession(contentsOf:)`, buys, checks the unlock and the shared flag, refunds and checks the lock. To try the sheet by hand in Xcode: Product > Scheme > Edit Scheme > Run > Options > StoreKit Configuration > `OpenResponsesPro.storekit`. The shared scheme does not set it, so a build from the command line asks the real App Store.
+`Config/OpenResponsesPro.storekit` holds the product at USD 4.99. `ProAccessTests` (end of `OpenResponsesTests/OpenAIServiceTests.swift`) loads it with `SKTestSession(contentsOf:)`, buys, checks the unlock and the shared flag, refunds and checks the lock. `ProTipServiceTests` and the App Store purchase tests (end of `OpenResponsesTests/OpenAIServiceTests.swift`, 3.3) pins the one line's rules and runs an App Store purchase through `ProStore.receive`: held during onboarding, completed after, and not charged again once unlocked. To try the sheet by hand in Xcode: Product > Scheme > Edit Scheme > Run > Options > StoreKit Configuration > `OpenResponsesPro.storekit`. The shared scheme does not set it, so a build from the command line asks the real App Store.
 
 ## App Store Connect: created 2026-11-22
 

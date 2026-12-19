@@ -4,8 +4,8 @@
   "name": "Conversations",
   "aliases": ["local storage", "chat list", "remote conversations", "compaction", "import", "export", "Conversations", "Export Current Conversation", "Import Conversation", "ConversationListView", "ConversationExportView"],
   "purpose": "Manages conversation persistence to disk, the conversations list, remote OpenAI conversation fetching/deletion, compaction, and import/export.",
-  "revision": "1a94f49",
-  "verified_on": "2026-12-03",
+  "revision": "b8d59c8",
+  "verified_on": "2026-12-18",
   "entry_points": ["ConversationListView", "ConversationExportView", "OpenResponsesApp"],
   "files": [
     {"path": "OpenResponses/Core/Models/Conversation.swift", "role": "primary", "blob": "8bf4c941ac634b05c9e6a10bb9fd12aff32b389d"},
@@ -15,7 +15,7 @@
     {"path": "OpenResponses/Features/Chat/Components/ConversationExportView.swift", "role": "primary", "blob": "2977918d51493a22e8a8358fef133797341ba024"},
     {"path": "OpenResponses/Features/Chat/ViewModels/ChatViewModel.swift", "role": "shared", "blob": "dff7b5abb4274537d09d3036074bd9dae30da024"},
     {"path": "OpenResponses/Core/Services/OpenAIService.swift", "role": "shared", "blob": "3011d3eabe63d5f3c25de997f77349a99c37ec0a"},
-    {"path": "OpenResponses/App/ContentView.swift", "role": "shared", "blob": "cf4749697c82a7f62bc4b8be8bf4ca970682f6f6"},
+    {"path": "OpenResponses/App/ContentView.swift", "role": "shared", "blob": "c49fe13f75d2420243aee1c598cb8473d2ffb192"},
     {"path": "OpenResponses/App/OpenResponsesApp.swift", "role": "shared", "blob": "77819aedb8ee7f540b2a890de455d43577822bd9"},
     {"path": "OpenResponsesTests/ChatViewModelLifecycleTests.swift", "role": "test", "blob": "b560de6e730cf58a9bb30a8cc958231a7013d0db"},
     {"path": "OpenResponsesTests/AppCompletionTests.swift", "role": "test", "blob": "c7027f7046a134f241d6046d55cdf1a291850a55"},
@@ -56,7 +56,7 @@
     {"id": "test:ConversationSearchIndexTests", "kind": "test", "path": "OpenResponsesTests/ConversationSearchIndexTests.swift", "line": 6, "match": "final class ConversationSearchIndexTests: XCTestCase {", "status": "VERIFIED"}
   ],
   "edges": [
-    {"from": "ContentView", "type": "renders", "to": "ConversationListView", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/App/ContentView.swift", "line": 90, "match": "            ConversationListView(isPresented: $showingConversationList)"}]},
+    {"from": "ContentView", "type": "renders", "to": "ConversationListView", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/App/ContentView.swift", "line": 100, "match": "            ConversationListView(isPresented: $showingConversationList)"}]},
     {"from": "ConversationListView", "type": "calls", "to": "ChatViewModel.selectConversation", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Conversations/Views/ConversationListView.swift", "line": 37, "match": "                                viewModel.selectConversation(conversation)"}]},
     {"from": "ConversationListView", "type": "calls", "to": "ChatViewModel.deleteConversation", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Conversations/Views/ConversationListView.swift", "line": 172, "match": "            viewModel.deleteConversation(conversation)"}]},
     {"from": "ConversationListView", "type": "calls", "to": "ChatViewModel.createNewConversation", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Conversations/Views/ConversationListView.swift", "line": 100, "match": "                        viewModel.createNewConversation()"}]},

@@ -22,7 +22,7 @@ final class OpenResponsesUITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication()
         // Launch arguments land in UserDefaults' argument domain, which @AppStorage and UserDefaults.standard read.
-        app.launchArguments += ["-hasCompletedOnboarding", "YES", "-exploreModeEnabled", "YES"] + extraArguments
+        app.launchArguments += ["-hasCompletedOnboarding", "YES", "-exploreModeEnabled", "YES", "-proTip.disabled", "YES"] + extraArguments
         app.launch()
         XCTAssertTrue(app.textViews["chatInputTextField"].firstMatch.waitForExistence(timeout: 10)
                       || app.textFields["chatInputTextField"].firstMatch.waitForExistence(timeout: 1),
@@ -201,7 +201,7 @@ final class StoreScreenshotTests: XCTestCase {
     private func launch() -> XCUIApplication {
         let app = XCUIApplication()
         // The rating sheet asks once per version after a clean answer; marking 3.1 as asked keeps it out of the shots.
-        app.launchArguments += ["-hasCompletedOnboarding", "YES", "-exploreModeEnabled", "NO", "-reviewPrompt.lastAskedVersion", "3.1"]
+        app.launchArguments += ["-hasCompletedOnboarding", "YES", "-exploreModeEnabled", "NO", "-reviewPrompt.lastAskedVersion", "3.1", "-proTip.disabled", "YES"]
         app.launch()
         _ = app.textViews["chatInputTextField"].firstMatch.waitForExistence(timeout: 15)
         return app

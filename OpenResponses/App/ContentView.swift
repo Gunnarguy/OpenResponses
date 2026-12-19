@@ -14,6 +14,7 @@ struct ContentView: View {
     #endif
     @ObservedObject private var reviewPrompt = ReviewPromptService.shared
     @ObservedObject private var proStore = ProStore.shared
+    @ObservedObject private var proTip = ProTipService.shared
     @State private var showingSettings = false
     @State private var showingConversationList = false
     @State private var showingShareSheet = false
@@ -26,8 +27,15 @@ struct ContentView: View {
         .onAppear(perform: checkOnboardingAndAPIKey)
         // A chat turn just stopped streaming: count the answer, which may make this the moment to ask for a rating.
         .onChange(of: viewModel.isStreaming) { wasStreaming, isStreaming in
+            // The next message closes Pro's one line (3.3).
+            if isStreaming { proTip.dismiss() }
             guard wasStreaming, !isStreaming else { return }
             reviewPrompt.noteTurnEnded(lastMessage: viewModel.messages.last, exploreDemo: viewModel.exploreModeEnabled)
+            // After the rating check, so the two never land on the same answer.
+            proTip.noteTurnEnded(
+                lastMessage: viewModel.messages.last, exploreDemo: viewModel.exploreModeEnabled,
+                // Not while the app is in the background: the one showing would be spent unseen.
+                isPro: proStore.isPro, ratingPending: reviewPrompt.wantsPrompt || scenePhase != .active)
         }
         .onChange(of: reviewPrompt.wantsPrompt) { _, wants in
             if wants { askForRatingWhenInFront() }
@@ -49,6 +57,8 @@ struct ContentView: View {
         .task { await viewModel.refreshAccountModels() }
         .onReceive(NotificationCenter.default.publisher(for: .onboardingCompleted)) { _ in
             checkAPIKey()
+            // A Pro purchase started on the App Store during onboarding is completed now (3.3).
+            Task { await proStore.resumeHeldPurchase() }
         }
         .onReceive(NotificationCenter.default.publisher(for: .openAIKeyDidChange)) { _ in
             checkAPIKey()

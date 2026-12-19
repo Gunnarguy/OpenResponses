@@ -1514,3 +1514,158 @@ final class ProAccessTests: XCTestCase {
         XCTAssertFalse(ProAccess.isUnlocked)
     }
 }
+
+// MARK: - 3.3: Pro's one line in the chat (ProTipService) and purchases started on the App Store (ProStore, PurchaseIntent).
+// Moved here from a new ProPromotionTests.swift: the test target lists its files in project.pbxproj, so a new file would not be compiled.
+
+@MainActor
+final class ProTipServiceTests: XCTestCase {
+    private let suiteName = "ProTipServiceTests"
+    private var defaults: UserDefaults!
+
+    override func setUp() async throws {
+        defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defaults.removePersistentDomain(forName: suiteName)
+    }
+
+    override func tearDown() async throws {
+        defaults.removePersistentDomain(forName: suiteName)
+    }
+
+    private func show(_ clean: Int, shown: Bool = false, pro: Bool = false, rating: Bool = false, testing: Bool = false) -> Bool {
+        ProTipService.shouldShow(cleanAnswers: clean, alreadyShown: shown, isPro: pro, ratingPending: rating, isTesting: testing)
+    }
+
+    func testShowsOnTheThirdCleanAnswer() {
+        XCTAssertEqual(ProTipService.minimumCleanAnswers, 3)
+        XCTAssertFalse(show(1))
+        XCTAssertFalse(show(2))
+        XCTAssertTrue(show(3))
+        XCTAssertTrue(show(7), "A later clean answer still shows it if it never showed")
+    }
+
+    func testNeverTwice_neverWithPro_neverWithTheRatingAsk_neverUnderTests() {
+        XCTAssertFalse(show(3, shown: true))
+        XCTAssertFalse(show(3, pro: true))
+        XCTAssertFalse(show(3, rating: true))
+        XCTAssertFalse(show(3, testing: true))
+    }
+
+    func testTheLineNamesProAndThePrice() {
+        let line = ProTipService.text(price: "$4.99")
+        XCTAssertTrue(line.contains("OpenResponses Pro"))
+        XCTAssertTrue(line.contains("$4.99 once"))
+        XCTAssertTrue(ProTipService.text(price: nil).hasSuffix("a one-time purchase."))
+    }
+
+    /// Only clean answers count; the third shows it, it is marked shown at once, and it never comes back.
+    func testCountsCleanAnswers_showsOnce_andRemembers() {
+        let tip = ProTipService(defaults: defaults, isTesting: false)
+        let answer = ChatMessage(role: .assistant, text: "Paris.")
+        let failed = ToolExecutionTimeline(toolType: "function_call", toolName: "browserRead", status: .failed)
+        tip.noteTurnEnded(lastMessage: answer, exploreDemo: false, isPro: false, ratingPending: false)
+        tip.noteTurnEnded(lastMessage: ChatMessage(role: .assistant, text: "No.", toolTimeline: [failed]), exploreDemo: false, isPro: false, ratingPending: false)
+        tip.noteTurnEnded(lastMessage: ChatMessage(role: .system, text: "Error"), exploreDemo: false, isPro: false, ratingPending: false)
+        tip.noteTurnEnded(lastMessage: answer, exploreDemo: true, isPro: false, ratingPending: false)
+        tip.noteTurnEnded(lastMessage: answer, exploreDemo: false, isPro: false, ratingPending: false)
+        XCTAssertEqual(defaults.integer(forKey: "proTip.cleanAnswers"), 2)
+        XCTAssertFalse(tip.isVisible)
+
+        tip.noteTurnEnded(lastMessage: answer, exploreDemo: false, isPro: false, ratingPending: true)
+        XCTAssertFalse(tip.isVisible, "Not on the answer that asks for a rating")
+        tip.noteTurnEnded(lastMessage: answer, exploreDemo: false, isPro: false, ratingPending: false)
+        XCTAssertTrue(tip.isVisible)
+        XCTAssertTrue(tip.wasShown, "Marked shown the moment it appears")
+
+        tip.dismiss()
+        XCTAssertFalse(tip.isVisible)
+        tip.noteTurnEnded(lastMessage: answer, exploreDemo: false, isPro: false, ratingPending: false)
+        XCTAssertFalse(tip.isVisible, "Never again")
+        XCTAssertTrue(ProTipService(defaults: defaults, isTesting: false).wasShown, "Remembered across launches")
+    }
+
+    func testTheAppsOwnInstanceNeverShowsUnderTests() {
+        let tip = ProTipService(defaults: defaults)
+        for _ in 0..<5 {
+            tip.noteTurnEnded(lastMessage: ChatMessage(role: .assistant, text: "Paris."), exploreDemo: false, isPro: false, ratingPending: false)
+        }
+        XCTAssertFalse(tip.isVisible)
+    }
+}
+
+@MainActor
+final class ProPurchaseIntentTests: XCTestCase {
+    func testWhatAnAppStorePurchaseDoes() {
+        let id = ProAccess.productID
+        XCTAssertEqual(ProStore.action(forIntent: "Gunndamental.OpenResponses.other", isPro: false, onboardingDone: true), .ignore)
+        XCTAssertEqual(ProStore.action(forIntent: id, isPro: true, onboardingDone: true), .alreadyUnlocked)
+        XCTAssertEqual(ProStore.action(forIntent: id, isPro: true, onboardingDone: false), .alreadyUnlocked)
+        XCTAssertEqual(ProStore.action(forIntent: id, isPro: false, onboardingDone: false), .hold)
+        XCTAssertEqual(ProStore.action(forIntent: id, isPro: false, onboardingDone: true), .purchase)
+    }
+
+    /// A purchase started on the App Store during onboarding waits, completes when onboarding ends, shows the Pro
+    /// sheet, and a second one on an unlocked account charges nothing.
+    func testAHeldAppStorePurchaseCompletesAfterOnboarding_andIsNotChargedTwice() async throws {
+        let config = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Config/OpenResponsesPro.storekit")
+        let session = try SKTestSession(contentsOf: config)
+        session.disableDialogs = true
+        session.clearTransactions()
+        let store = ProStore.shared
+        let before = ProAccess.isUnlocked
+        let appStorePurchase = store.completePurchase
+        // The App Store's confirmation sheet can't be confirmed in a test host (the real call never returned), so
+        // the purchase goes through the StoreKit test session and each call is counted.
+        var purchases = 0
+        store.completePurchase = { _ in
+            purchases += 1
+            _ = try await session.buyProduct(identifier: ProAccess.productID)
+            return .pending
+        }
+        defer {
+            session.clearTransactions()
+            ProAccess.record(unlocked: before)
+            store.completePurchase = appStorePurchase
+            store.paywall = nil
+            store.message = nil
+        }
+
+        let products = try await Product.products(for: [ProAccess.productID])
+        let product = try XCTUnwrap(products.first)
+        await store.refresh()
+        XCTAssertFalse(store.isPro)
+
+        await store.receive(product, onboardingDone: false)
+        XCTAssertEqual(store.heldPurchase?.id, ProAccess.productID)
+        XCTAssertNil(store.paywall)
+        XCTAssertFalse(store.isPro)
+
+        XCTAssertEqual(purchases, 0, "Nothing is bought while onboarding is open")
+
+        await store.resumeHeldPurchase()
+        XCTAssertNil(store.heldPurchase)
+        XCTAssertEqual(purchases, 1)
+        for _ in 0..<300 where !store.isPro {
+            await store.refresh()
+            if !store.isPro { try await Task.sleep(nanoseconds: 100_000_000) }
+        }
+        // Same cause and remedy as ProAccessTests.testPurchaseUnlocksAndRefundLocksAgain.
+        if !store.isPro, await Transaction.latest(for: ProAccess.productID) == nil {
+            let why = "StoreKit testing sees no transactions in this test host: build it signed (ad hoc is enough), and on a new simulator run the test once first"
+            if ProcessInfo.processInfo.environment["REQUIRE_STOREKIT"] == "1" { XCTFail(why); return }
+            throw XCTSkip(why)
+        }
+        XCTAssertTrue(store.isPro)
+        XCTAssertEqual(store.paywall, .shortcuts, "The Pro sheet shows the result")
+        let bought = session.allTransactions().filter { $0.productIdentifier == ProAccess.productID }.count
+
+        store.paywall = nil
+        await store.receive(product, onboardingDone: true)
+        XCTAssertEqual(store.paywall, .shortcuts)
+        XCTAssertEqual(store.message, "OpenResponses Pro is already unlocked on this Apple Account, so nothing was charged.")
+        XCTAssertEqual(purchases, 1, "No second purchase call")
+        XCTAssertEqual(session.allTransactions().filter { $0.productIdentifier == ProAccess.productID }.count, bought,
+                       "No second purchase")
+    }
+}

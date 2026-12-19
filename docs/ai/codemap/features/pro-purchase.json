@@ -2,22 +2,24 @@
   "schema": "codemap/1",
   "id": "pro-purchase",
   "name": "OpenResponses Pro (In-App Purchase)",
-  "aliases": ["OpenResponses Pro", "Pro", "In-App Purchase", "IAP", "StoreKit", "paywall", "Unlock", "Restore Purchases", "proUnlocked", "Gunndamental.OpenResponses.pro"],
-  "purpose": "A one-time non-consumable purchase (USD 4.99) that unlocks the 3.1 features that run outside the chat: the Ask OpenResponses and New Chat shortcuts, the share sheet entry and the 12-hour prompt cache lifetime. ProStore reads StoreKit 2 entitlements and records the result in the App Group so the share extension can read it; ProPaywallView is the Buy and Restore sheet. Everything from 2.9 and 3.0 stays free.",
-  "revision": "1a94f49",
-  "verified_on": "2026-12-03",
+  "aliases": ["OpenResponses Pro", "Pro", "In-App Purchase", "IAP", "StoreKit", "paywall", "Unlock", "Restore Purchases", "proUnlocked", "Gunndamental.OpenResponses.pro", "promoted In-App Purchase", "PurchaseIntent", "Pro tip line"],
+  "purpose": "A one-time non-consumable purchase (USD 4.99) that unlocks the 3.1 features that run outside the chat: the Ask OpenResponses and New Chat shortcuts, the share sheet entry and the 12-hour prompt cache lifetime. ProStore reads StoreKit 2 entitlements and records the result in the App Group so the share extension can read it; ProPaywallView is the Buy and Restore sheet. Everything from 2.9 and 3.0 stays free. 3.3: purchases started on the App Store (a promoted In-App Purchase) arrive in PurchaseIntent.intents and ProStore completes them, holding one made during onboarding; ProTipService shows one line about Pro in the chat once, after the third clean answer.",
+  "revision": "b8d59c8",
+  "verified_on": "2026-12-18",
   "entry_points": ["ProStore", "ProPaywallView", "ProAccess"],
   "files": [
     {"path": "OpenResponses/Core/Services/ProAccess.swift", "role": "primary", "blob": "68dd001241428a14d332146df0307682b12bb5fc"},
-    {"path": "OpenResponses/Core/Services/ProStore.swift", "role": "primary", "blob": "b1f314e61db3123d059835eb11fee9e6a1130451"},
+    {"path": "OpenResponses/Core/Services/ProStore.swift", "role": "primary", "blob": "3d262c065f8f1b3b03c6c360c323eb9b6a553219"},
     {"path": "OpenResponses/Features/Settings/Views/ProPaywallView.swift", "role": "primary", "blob": "2a47f96a106c0dbbd235c69c05eae9ca6fb58424"},
     {"path": "Config/OpenResponsesPro.storekit", "role": "primary", "blob": "a71880ebfe9b2e79a54f89e2d7d28d8088fe5fc7"},
     {"path": "OpenResponses/App/Intents/OpenResponsesIntents.swift", "role": "shared", "blob": "67f418c794939ae4df43e749c29d374dbbef077d"},
     {"path": "OpenResponsesShare/ShareViewController.swift", "role": "shared", "blob": "f41e054d2e5d5bb05a6d3216d4738e064ddfa8da"},
-    {"path": "OpenResponses/App/ContentView.swift", "role": "shared", "blob": "cf4749697c82a7f62bc4b8be8bf4ca970682f6f6"},
+    {"path": "OpenResponses/App/ContentView.swift", "role": "shared", "blob": "c49fe13f75d2420243aee1c598cb8473d2ffb192"},
     {"path": "OpenResponses/Features/Settings/Views/SettingsHomeView.swift", "role": "shared", "blob": "1525896ae682a54f08707fc890c855430e5bd492"},
     {"path": "OpenResponses/Core/Services/OpenAIService.swift", "role": "shared", "blob": "3011d3eabe63d5f3c25de997f77349a99c37ec0a"},
-    {"path": "OpenResponsesTests/OpenAIServiceTests.swift", "role": "test", "blob": "f1e209df02c929deb7db1b09b55a4d022e9e7829"}
+    {"path": "OpenResponsesTests/OpenAIServiceTests.swift", "role": "test", "blob": "f2f3ceee8502dd319fe107f4f63fa09fe6cb4b85"},
+    {"path": "OpenResponses/Core/Services/ProTipService.swift", "role": "primary", "blob": "a3e3a41c01ab64bac71f5d228a899c6f2d3226c3"},
+    {"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "role": "shared", "blob": "a44edcca9b497e393ce4b5fb9a1b4b5fc4afe729"}
   ],
   "nodes": [
     {"id": "ProAccess", "kind": "service", "path": "OpenResponses/Core/Services/ProAccess.swift", "line": 10, "match": "nonisolated enum ProAccess {", "status": "VERIFIED"},
@@ -25,25 +27,32 @@
     {"id": "ProAccess.isEntitled", "kind": "function", "path": "OpenResponses/Core/Services/ProAccess.swift", "line": 78, "match": "static func isEntitled(_ entitlements: [Entitlement]) -> Bool {", "status": "VERIFIED"},
     {"id": "ProAccess.allowedCacheTTL", "kind": "function", "path": "OpenResponses/Core/Services/ProAccess.swift", "line": 95, "match": "static func allowedCacheTTL(_ ttl: String?, unlocked: Bool = isUnlocked) -> String? {", "status": "VERIFIED"},
     {"id": "ProAccess.requestPaywall", "kind": "function", "path": "OpenResponses/Core/Services/ProAccess.swift", "line": 82, "match": "static func requestPaywall(_ feature: Feature, in store: UserDefaults = defaults) {", "status": "VERIFIED"},
-    {"id": "ProStore", "kind": "entry", "path": "OpenResponses/Core/Services/ProStore.swift", "line": 11, "match": "final class ProStore: ObservableObject {", "status": "VERIFIED"},
-    {"id": "ProStore.refresh", "kind": "function", "path": "OpenResponses/Core/Services/ProStore.swift", "line": 54, "match": "func refresh() async {", "status": "VERIFIED"},
-    {"id": "ProStore.restore", "kind": "function", "path": "OpenResponses/Core/Services/ProStore.swift", "line": 89, "match": "func restore() async {", "status": "VERIFIED"},
-    {"id": "ProStore.checkUnlocked", "kind": "function", "path": "OpenResponses/Core/Services/ProStore.swift", "line": 108, "match": "static func checkUnlocked() async -> Bool {", "status": "VERIFIED"},
+    {"id": "ProStore", "kind": "entry", "path": "OpenResponses/Core/Services/ProStore.swift", "line": 16, "match": "final class ProStore: ObservableObject {", "status": "VERIFIED"},
+    {"id": "ProStore.refresh", "kind": "function", "path": "OpenResponses/Core/Services/ProStore.swift", "line": 141, "match": "func refresh() async {", "status": "VERIFIED"},
+    {"id": "ProStore.restore", "kind": "function", "path": "OpenResponses/Core/Services/ProStore.swift", "line": 176, "match": "func restore() async {", "status": "VERIFIED"},
+    {"id": "ProStore.checkUnlocked", "kind": "function", "path": "OpenResponses/Core/Services/ProStore.swift", "line": 195, "match": "static func checkUnlocked() async -> Bool {", "status": "VERIFIED"},
     {"id": "ProPaywallView", "kind": "entry", "path": "OpenResponses/Features/Settings/Views/ProPaywallView.swift", "line": 6, "match": "struct ProPaywallView: View {", "status": "VERIFIED"},
-    {"id": "test:ProAccessTests", "kind": "test", "path": "OpenResponsesTests/OpenAIServiceTests.swift", "line": 1404, "match": "final class ProAccessTests: XCTestCase {", "status": "VERIFIED"}
+    {"id": "test:ProAccessTests", "kind": "test", "path": "OpenResponsesTests/OpenAIServiceTests.swift", "line": 1404, "match": "final class ProAccessTests: XCTestCase {", "status": "VERIFIED"},
+    {"id": "ProTipService", "kind": "service", "path": "OpenResponses/Core/Services/ProTipService.swift", "line": 17, "match": "final class ProTipService: ObservableObject {", "status": "VERIFIED"},
+    {"id": "ProTipService.shouldShow", "kind": "function", "path": "OpenResponses/Core/Services/ProTipService.swift", "line": 60, "match": "nonisolated static func shouldShow(", "status": "VERIFIED"},
+    {"id": "ProStore.receive", "kind": "function", "path": "OpenResponses/Core/Services/ProStore.swift", "line": 89, "match": "func receive(_ product: Product, onboardingDone: Bool? = nil) async {", "status": "VERIFIED"},
+    {"id": "ProStore.action", "kind": "function", "path": "OpenResponses/Core/Services/ProStore.swift", "line": 48, "match": "nonisolated static func action(forIntent productID: String, isPro: Bool, onboardingDone: Bool) -> IntentAction {", "status": "VERIFIED"},
+    {"id": "ChatView.proTipLine", "kind": "function", "path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 282, "match": "private var proTipLine: some View {", "status": "VERIFIED"}
   ],
   "edges": [
     {"from": "share-and-shortcuts#AskOpenResponsesIntent", "to": "ProStore.checkUnlocked", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/App/Intents/OpenResponsesIntents.swift", "line": 127, "match": "guard await ProStore.checkUnlocked() else { throw ShortcutError(ProAccess.Feature.shortcuts.lockedMessage) }"}]},
     {"from": "share-and-shortcuts#NewChatIntent", "to": "ProAccess.requestPaywall", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/App/Intents/OpenResponsesIntents.swift", "line": 252, "match": "ProAccess.requestPaywall(.shortcuts)"}]},
     {"from": "share-and-shortcuts#ShareModel", "to": "ProAccess", "type": "reads", "status": "VERIFIED", "evidence": [{"path": "OpenResponsesShare/ShareViewController.swift", "line": 58, "match": "let isUnlocked = ProAccess.isUnlocked"}]},
     {"from": "chat-turn#OpenAIService", "to": "ProAccess.allowedCacheTTL", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Core/Services/OpenAIService.swift", "line": 2159, "match": "if let ttl = ProAccess.allowedCacheTTL(cacheOptions.ttl) {"}]},
-    {"from": "app-shell#ContentView", "to": "ProStore", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/App/ContentView.swift", "line": 187, "match": "if let feature = ProAccess.takePendingPaywall(), !proStore.isPro { proStore.showPaywall(feature) }"}]},
-    {"from": "ProStore.refresh", "to": "ProAccess.isEntitled", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Core/Services/ProStore.swift", "line": 61, "match": "apply(ProAccess.isEntitled(entitlements))"}]}
+    {"from": "app-shell#ContentView", "to": "ProStore", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/App/ContentView.swift", "line": 197, "match": "if let feature = ProAccess.takePendingPaywall(), !proStore.isPro { proStore.showPaywall(feature) }"}]},
+    {"from": "ProStore.refresh", "to": "ProAccess.isEntitled", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Core/Services/ProStore.swift", "line": 148, "match": "apply(ProAccess.isEntitled(entitlements))"}]},
+    {"from": "ProStore.receive", "to": "ProStore.action", "type": "calls", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Core/Services/ProStore.swift", "line": 94, "match": "switch Self.action(forIntent: product.id, isPro: isPro, onboardingDone: onboardingDone) {"}]},
+    {"from": "ChatView.proTipLine", "to": "ProTipService", "type": "reads", "status": "VERIFIED", "evidence": [{"path": "OpenResponses/Features/Chat/Views/ChatView.swift", "line": 287, "match": "Text(ProTipService.text(price: proStore.product?.displayPrice))"}]}
   ],
   "docs": [
     {"path": "docs/pro-purchase.md", "section": "How it works", "quote": "compiled into the app and the share extension: product ID `Gunndamental.OpenResponses.pro`", "claim": "The product ID lives in ProAccess.", "status": "CONFIRMED", "evidence": {"path": "OpenResponses/Core/Services/ProAccess.swift", "line": 12, "match": "static let productID = \"Gunndamental.OpenResponses.pro\""}}
   ],
-  "unknowns": ["No real purchase or restore has been made on a device; the purchase and refund path is covered by StoreKitTest in ProAccessTests (locally and in GitHub CI run 45250471857). The product (6838132013) is APPROVED and live with iOS 3.1 since 2026-11-23."],
+  "unknowns": ["No real purchase or restore has been made on a device; the purchase and refund path is covered by StoreKitTest in ProAccessTests (locally and in GitHub CI run 45250471857). The product (6838132013) is APPROVED and live with iOS 3.1 since 2026-11-23.", "3.3: the App Store purchase path and the Pro line are covered by the tests at the end of OpenAIServiceTests.swift (StoreKitTest) but not yet run on a device or from a real promoted purchase; App Store Connect promotion is not set up yet."],
   "related": ["share-and-shortcuts", "request-settings", "app-shell"],
   "derived": {
     "generated_by": "codemap 1.1.0 derive: declarations, type references and test mentions; edges are INFERRED",
@@ -51,13 +60,15 @@
       {"id": "test:OpenAIServiceTests", "kind": "test", "path": "OpenResponsesTests/OpenAIServiceTests.swift", "line": 13, "match": "final class OpenAIServiceTests: XCTestCase {", "status": "VERIFIED"}
     ],
     "edges": [
-      {"from": "ProStore", "type": "depends_on", "to": "ProAccess", "status": "INFERRED", "evidence": [{"path": "OpenResponses/Core/Services/ProStore.swift", "line": 19, "match": "@Published var paywall: ProAccess.Feature?"}]},
+      {"from": "ProStore", "type": "depends_on", "to": "ProAccess", "status": "INFERRED", "evidence": [{"path": "OpenResponses/Core/Services/ProStore.swift", "line": 24, "match": "@Published var paywall: ProAccess.Feature?"}]},
       {"from": "ProPaywallView", "type": "depends_on", "to": "ProStore", "status": "INFERRED", "evidence": [{"path": "OpenResponses/Features/Settings/Views/ProPaywallView.swift", "line": 7, "match": "@ObservedObject var store: ProStore"}]},
       {"from": "ProPaywallView", "type": "depends_on", "to": "ProAccess", "status": "INFERRED", "evidence": [{"path": "OpenResponses/Features/Settings/Views/ProPaywallView.swift", "line": 9, "match": "var feature: ProAccess.Feature?"}]},
       {"from": "ProAccess", "type": "tested_by", "to": "test:OpenAIServiceTests", "status": "INFERRED", "evidence": [{"path": "OpenResponsesTests/OpenAIServiceTests.swift", "line": 1307, "match": "let before = ProAccess.isUnlocked"}]},
       {"from": "ProStore", "type": "tested_by", "to": "test:OpenAIServiceTests", "status": "INFERRED", "evidence": [{"path": "OpenResponsesTests/OpenAIServiceTests.swift", "line": 1455, "match": "let store = ProStore.shared"}]},
+      {"from": "ProTipService", "type": "tested_by", "to": "test:OpenAIServiceTests", "status": "INFERRED", "evidence": [{"path": "OpenResponsesTests/OpenAIServiceTests.swift", "line": 1536, "match": "ProTipService.shouldShow(cleanAnswers: clean, alreadyShown: shown, isPro: pro, ratingPending: rating, isTesting: testing)"}]},
       {"from": "ProAccess", "type": "depends_on", "to": "feature:share-and-shortcuts", "status": "INFERRED", "evidence": [{"path": "OpenResponses/Core/Services/ProAccess.swift", "line": 59, "match": "UserDefaults(suiteName: SharedInbox.appGroupID) ?? .standard"}], "note": "via SharedInbox"},
-      {"from": "ProStore", "type": "depends_on", "to": "feature:diagnostics", "status": "INFERRED", "evidence": [{"path": "OpenResponses/Core/Services/ProStore.swift", "line": 49, "match": "AppLogger.log(\"Pro product lookup failed: \\(error.localizedDescription)\", category: .ui, level: .warning)"}], "note": "via AppLogger"}
+      {"from": "ProStore", "type": "depends_on", "to": "feature:diagnostics", "status": "INFERRED", "evidence": [{"path": "OpenResponses/Core/Services/ProStore.swift", "line": 96, "match": "AppLogger.log(\"App Store purchase intent for an unknown product \\(product.id)\", category: .ui, level: .warning)"}], "note": "via AppLogger"},
+      {"from": "ProTipService", "type": "depends_on", "to": "feature:app-shell", "status": "INFERRED", "evidence": [{"path": "OpenResponses/Core/Services/ProTipService.swift", "line": 42, "match": "guard ReviewPromptService.outcome(of: lastMessage, exploreDemo: exploreDemo) == .clean else { return }"}], "note": "via ReviewPromptService"}
     ],
     "edges_omitted": 0
   }
