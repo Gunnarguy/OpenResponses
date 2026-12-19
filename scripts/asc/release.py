@@ -15,7 +15,7 @@ VERSION = "04a57441-ae01-4ee9-ad6a-102714547b4b" if MAC else "6b1ca6e8-d337-43b1
 MARKETING = "3.3"  # iOS 3.2 was bfbf1a42-5601-488d-af52-f8c575914e78 (Mac 5cbaabc0-7df0-4fbc-ad13-c083036df393), 3.1 was 1e4281fc-a6c5-4870-a02b-bd98bc82667e, 3.0 was 4d37e25a-abb9-4a0c-a98b-b26853b58bc0
 # A first In-App Purchase goes to App Review with the app version: its draft version is a second item in the same review
 # submission (App Store Connect API 4.4.1 "Working with In-App Purchase versions", read 2026-11-22).
-IAP_VERSIONS = []  # OpenResponses Pro (In-App Purchase 6838132013, version b572ee50) was approved with 3.1; list a new draft version here only if one is made
+IAP_VERSIONS = [] if MAC else ["4abfabe4-95cb-4180-b45a-94d6954e7b06"]  # 3.3: version 2 of OpenResponses Pro (In-App Purchase 6838132013) carries the promotional image for the promoted purchase a3d8a0b5; it goes in the iOS submission only. Version 1 (b572ee50) was approved with 3.1
 OPEN = {"READY_FOR_REVIEW", "WAITING_FOR_REVIEW", "IN_REVIEW", "UNRESOLVED_ISSUES"}
 
 def builds():

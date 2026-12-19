@@ -1,1 +1,1 @@
-New in 3.1: GPT-6.2, Shortcuts and Siri, the share sheet, and OpenResponses Pro, a one-time purchase for them.
+New in 3.3: Ask Before Switching Models, GPT-6.3 Astra, and conversation cost in OpenResponses Pro, the one-time purchase for Siri and Shortcuts.
