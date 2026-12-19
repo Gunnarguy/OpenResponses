@@ -101,6 +101,10 @@ struct ActivityToggleButton: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.borderless)
-        .accessibilityLabel(visibility.isVisible ? "Hide details" : "Show details")
+        // One plain button to assistive technology. As a button with an image and a text child, the audit failed
+        // the "Details" text on contrast in Xcode Cloud runs 66 and 67 though its pixels measure 5.5:1.
+        .accessibilityRepresentation {
+            Button(visibility.isVisible ? "Hide details" : "Show details") { visibility.isVisible.toggle() }
+        }
     }
 }

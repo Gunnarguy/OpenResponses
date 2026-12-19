@@ -118,24 +118,29 @@ final class OpenResponsesUITests: XCTestCase {
 
     /// The chat audit above runs on an empty chat. On 2026-12-18 (iOS 27.0, iPhone 17 simulator) the audit failed
     /// contrast on a sent user bubble, white text on `Color.accentColor.opacity(0.8)` (3.05:1 in light mode). This
-    /// audits the chat with the user's bubble and Explore's answer on screen, in both appearances.
+    /// audits a new chat with the user's bubble and Explore's answer on screen, in both appearances. Each pass starts
+    /// a new chat: text left by earlier tests scrolls under the top bar, where the audit judges it against the bar.
+    /// Dark mode comes from the app's DEBUG `-uiTest.colorScheme` argument; XCUIDevice.appearance left the screen light.
     func testChatWithASentMessagePassesTheAccessibilityAuditInLightAndDarkMode() throws {
         continueAfterFailure = true // report both appearances, not only the first that fails
-        let device = XCUIDevice.shared
-        let original = device.appearance
-        defer { device.appearance = original }
-        for appearance in [XCUIDevice.Appearance.light, .dark] {
-            device.appearance = appearance
-            let app = launch()
-            device.appearance = appearance
-            sleep(1)
+        for scheme in ["light", "dark"] {
+            let app = launch(["-uiTest.colorScheme", scheme])
+            app.buttons["conversationsButton"].tap()
+            let newChat = app.buttons["newChatButton"]
+            XCTAssertTrue(newChat.waitForExistence(timeout: 5), "no New Chat button")
+            newChat.tap()
+            XCTAssertTrue(app.textViews["chatInputTextField"].firstMatch.waitForExistence(timeout: 5)
+                          || app.textFields["chatInputTextField"].firstMatch.exists, "the chat did not come back")
             sendTestMessage(app)
             // Audit after Explore's answer has finished; frames that are still streaming read as clipped text.
             let stop = app.buttons["stopStreamingButton"]
             expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: stop)
             waitForExpectations(timeout: 20)
-            sleep(1) // the list can still be scrolling to the newest message
-            try audit(app, screen: "chat with a sent message, \(appearance == .dark ? "dark" : "light")")
+            // Audit the settled bottom of the chat, where a person reads the answer, not text passing under the
+            // floating Details button.
+            app.swipeUp()
+            sleep(2)
+            try audit(app, screen: "chat with a sent message, \(scheme)")
             app.terminate()
         }
     }

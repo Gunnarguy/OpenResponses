@@ -102,6 +102,8 @@ struct ConversationListView: View {
                     }) {
                         Image(systemName: "plus")
                     }
+                    .accessibilityLabel("New Chat")
+                    .accessibilityIdentifier("newChatButton")
                 }
             }
         }
