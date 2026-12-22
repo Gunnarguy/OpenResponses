@@ -12,8 +12,9 @@ We actively patch security vulnerabilities for the main branch and official tagg
 
 | Version | Status | Notes |
 | :--- | :--- | :--- |
-| **v3.2** | **Current release** | iPhone and iPad build 59 and macOS build 61, live December 2, 2026. |
-| **v3.1** | **Previous release** | iPhone and iPad build 57, live November 23, 2026; macOS build 60, live the same day. |
+| **v3.3** | **Current release** | iPhone and iPad build 69 and macOS build 74, live December 22, 2026. |
+| **v3.2** | **Previous release** | iPhone and iPad build 59 and macOS build 61, live December 2, 2026. |
+| **v3.0 and v3.1** | **Released** | Superseded by 3.2; see [CHANGELOG.md](CHANGELOG.md). |
 | **v2.5 to v2.9** | **Released** | Superseded by 3.x; see [CHANGELOG.md](CHANGELOG.md). |
 | **Earlier versions** | **Historical** | No separate maintenance commitment is established by this version table. |
 

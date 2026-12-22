@@ -1,6 +1,6 @@
 # OpenResponses Pro
 
-A one-time, non-consumable In-App Purchase added in 3.1 (Gunnar, 2026-11-21: "an unlock and what to unlock, do all of it"). The app stays bring-your-own-key and needs no server. **Status, 2026-11-23:** live on the App Store with iOS 3.1 (In-App Purchase `6838132013` `APPROVED`, iOS 3.1 `READY_FOR_SALE`); the Mac app, which shares the purchase, went live the same day (macOS 3.1 build 60).
+A one-time, non-consumable In-App Purchase added in 3.1 (Gunnar, 2026-11-21: "an unlock and what to unlock, do all of it"). The app stays bring-your-own-key and needs no server. **Status, 2026-11-23:** live on the App Store with iOS 3.1 (In-App Purchase `6838132013` `APPROVED`, iOS 3.1 `READY_FOR_SALE`); the Mac app, which shares the purchase, went live the same day (macOS 3.1 build 60). Purchase version 2 (the 3.3 text and the promotional image) was approved with 3.3, live 2026-12-22.
 
 ## What Pro unlocks, and what stays free
 

@@ -2,37 +2,35 @@
 
 Updated: 2026-12-22 (3.3 live on iPhone, iPad and Mac; closeout committed locally)
 Branch/worktree: main in the repo root, pushed. Untracked `.codex/config.toml` is an earlier session's; leave it.
-Last verified commit: 88400f6 (GitHub CI run 50524863060: Build & Test, Lint, Docs Check and Security Scan success, which includes the new `testTheModelSwitchPromptAlwaysOffersCancel`; Xcode Cloud run 74 SUCCEEDED; the Mac prompt seen with four buttons on the Debug build; codemap 28 slices, 0 errors, 0 warnings). iOS build 69 in review is from 0468ed7, Mac build 74 from 88400f6.
+Last verified commit: 88400f6 (GitHub CI run 50524863060: Build & Test, Lint, Docs Check and Security Scan success, which includes the new `testTheModelSwitchPromptAlwaysOffersCancel`; Xcode Cloud run 74 SUCCEEDED; the Mac prompt seen with four buttons on the Debug build; codemap 28 slices, 0 errors, 0 warnings). iOS build 69 is from 0468ed7, Mac build 74 from 88400f6.
 
 
 ## 3.3 is live on both platforms (2026-12-22)
 
 - Gunnar reported both approved on 2026-12-22. `scripts/asc/release.py status` and `--mac`: version 3.3 `READY_FOR_SALE`, iOS build 69, Mac build 74. iTunes lookup: `currentVersionReleaseDate` 2026-12-22T09:42:57Z.
 - Closeout done locally: CHANGELOG dated, `docs/ReleaseNotes_3.3.0.md` written, README, ROADMAP, APP_STORE and ARCHITECTURE updated, `MARKETING_VERSION` moved to 3.4 (four lines), Notion rows marked App Store.
-- Pushed on 2026-12-22 at Gunnar's word (origin/main = `ff92ba5`) and GitHub release v3.3 published, tagged at `88400f6`. Not done: 3.4 is not created in App Store Connect; the websites still describe 3.2 or 3.3 in review (`site-release` skill).
+- Pushed on 2026-12-22 at Gunnar's word (origin/main = `ff92ba5`) and GitHub release v3.3 published, tagged at `88400f6`. The websites and profile README were updated the same day at his word ("fix everything, websites, mentions, readmes, docs, everything"): gunndamental.com (copy, support, privacy, four 3.3 screenshots), gunnarguy.me (3.3 paragraph; its own 2.9 screenshot set removed so the listing's images show), the GitHub profile. Not done: 3.4 is not created in App Store Connect.
 - A Debug build of main was installed on Gunnar's iPhone 16 Pro Max on 2026-12-19; no result of his device checks is recorded.
 - 3.4 scope (Gunnar, 2026-12-19): Pro spend tracking with a budget warning, Pro compare models side by side, and the contrast fix on iPhone and iPad. Not started; plan it with him first.
 
 ## Objective
 
-Release 3.3 on iPhone, iPad and Mac. Both versions are Waiting for Review since 2026-12-19. Next: watch App Review, then close out 3.3 (CHANGELOG date, release notes doc, Notion, GitHub release) The contrast fix ships in the next version.
+3.3 is out on iPhone, iPad and Mac. Next is 3.4: plan it with Gunnar before coding.
 
 ## Status
 
-| Item | State on 2026-12-19 |
+| Item | State on 2026-12-22 |
 |---|---|
-| iOS 3.3 | WAITING_FOR_REVIEW, build 69 (Xcode Cloud run 69, commit 0468ed7), submission 9811bbf0 |
-| Mac 3.3 | WAITING_FOR_REVIEW, build 74 (run 74, commit 88400f6), submission 08727ce2 |
-| Pro purchase version 2 (4abfabe4, 1024x1024 promotional image) | WAITING_FOR_REVIEW, item in the iOS submission |
-| Promoted purchase a3d8a0b5 | IN_REVIEW, visible to all users |
-| Screenshots | 23 composed images on iPhone 6.9 inch (8), 6.5 inch (8), iPad 12.9 inch (7), all COMPLETE. Mac 5 composed images (2880x1800) |
-| Listing text and reviewer notes | Set on iOS and Mac, read back equal, mirrored in `fastlane/` |
-| main | 0468ed7 (3.3 code), 0f87007 (listing mirror), 89bf5e7 (contrast merge, `[ci skip]`), all pushed |
-| GitHub release v3.2 | Published |
+| iOS 3.3 | READY_FOR_SALE, build 69 (Xcode Cloud run 69, commit 0468ed7) |
+| Mac 3.3 | READY_FOR_SALE, build 74 (run 74, commit 88400f6) |
+| Pro purchase | APPROVED; version 2 with the 1024x1024 promotional image went in with iOS 3.3 |
+| Listing | 23 iPhone and iPad and 5 Mac screenshots, text mirrored in `fastlane/` |
+| GitHub release v3.3 | Published, tagged at 88400f6 |
+| Project version | `MARKETING_VERSION` 3.4; 3.4 is not created in App Store Connect |
 
 What 3.3 contains: Ask Before Switching Models; promoted In-App Purchase and one Pro line in the chat; GPT-6.3 Astra in the catalog with no pro mode and no Ultrafast; Pro-only estimated cost per answer and conversation (`ModelPricing`); Get Last Answer shortcut (needs an unlocked device); locked share sheet and locked Ask shortcut queue the Pro page; new paywall and Settings copy; the lock alert's shutdown day read in UTC.
 
-Not in builds 69 and 70: the sent-message contrast fix (merged in 89bf5e7 after the submission). Gunnar decided on 2026-12-19: "ship it in the next version", so 3.3 stays in review as submitted. User bubble `#0066D6`, `Color.accessibleTint`, `Color.chipBackground`, DEBUG launch argument `-uiTest.colorScheme light|dark`.
+Not in builds 69 and 70: the sent-message contrast fix (merged in 89bf5e7 after the submission). Gunnar decided on 2026-12-19: "ship it in the next version"; Mac build 74 has it, iPhone and iPad get it in 3.4. User bubble `#0066D6`, `Color.accessibleTint`, `Color.chipBackground`, DEBUG launch argument `-uiTest.colorScheme light|dark`.
 
 ## Mac 3.3 was pulled and resubmitted on 2026-12-19
 
@@ -44,12 +42,12 @@ Not in builds 69 and 70: the sent-message contrast fix (merged in 89bf5e7 after 
 
 ## Decided 2026-12-19: new Pro features go into 3.4
 
-- Gunnar: "Eh fuck it I'll add them to 3.4." 3.3 stays in review as it is. 3.4 gets Pro spend tracking (simple, builds on stored usage) and Pro compare models (hard, needs a live key). Notion rows for both are on v3.4. Not started; plan it with him.
+- Gunnar: "Eh fuck it I'll add them to 3.4." 3.4 gets Pro spend tracking (simple, builds on stored usage) and Pro compare models (hard, needs a live key). Notion rows for both are on v3.4. Not started; plan it with him.
 
 ## Active Constraints
 
 - Push only at Gunnar's word in the conversation. The 2026-12-19 overnight approvals (push main, merge the contrast fix, screenshots, listing text, Pro promotion, submit 3.3) are used up.
-- A push to main without `[ci skip]` starts Xcode Cloud archives for iOS and Mac. Do not push without it while 3.3 is in review unless a new build is wanted.
+- A push to main without `[ci skip]` starts Xcode Cloud archives for iOS and Mac. A push without it now makes 3.4 builds.
 - Price stays USD 4.99. Nothing free moves behind Pro.
 - No co-author trailers. Never print a credential. Run App Store Connect scripts through `zsh -ic` after reading `~/ASC/API_ACCESS.md`.
 - Gunnar asked the contrast session to stop local simulator runs because of RAM. Prefer the Xcode Cloud workflow "Tests (manual)" (c53fb659, starts only manually or through the API) for long test runs.
@@ -81,9 +79,9 @@ Not in builds 69 and 70: the sent-message contrast fix (merged in 89bf5e7 after 
 
 - Release steps: `scripts/asc/release.py` (status, wait, attach, submit; `--mac`). Screenshots: `scripts/asc/screenshots.py` (state, backup, replace) and `scripts/screenshots/`.
 - Composed screenshots, the promotional image and the 22 replaced listing screenshots: `~/ASC/openresponses-3.3-assets/`.
-- Roadmap: Notion, through the `notion-roadmap` skill. Row "Release 3.3: iOS and Mac builds" is In Progress and closes when both versions read READY_FOR_SALE.
+- Roadmap: Notion, through the `notion-roadmap` skill. The 3.3 rows are Completed and marked App Store.
 - The "OpenResponses tests" simulator and the test build folders were deleted on 2026-12-19 to free disk. Recreate before running `## Verify`: `xcrun simctl create "OpenResponses tests" "iPhone 17"`.
 
 ## Exact Next Action
 
-Create 3.4 in App Store Connect (Gunnar's click), update the websites with the `site-release` skill at his word, and plan 3.4 with him before coding (Pro spend tracking, compare models, contrast fix on iPhone and iPad). Still open from 3.3: his device checks and one live `gpt-6.3-astra` request.
+Create 3.4 in App Store Connect (Gunnar's click) and plan 3.4 with him before coding (Pro spend tracking, compare models, contrast fix on iPhone and iPad). Still open from 3.3: his device checks and one live `gpt-6.3-astra` request.

@@ -1,13 +1,12 @@
 # OpenResponses roadmap
 
-**Updated:** November 23, 2026. Open work is tracked in the Notion roadmap (the source of truth for plans) and [CHANGELOG.md](CHANGELOG.md) records each release; this file is a summary. The [v2.6 dossier](docs/releases/v2.6/README.md) contains the full change history, and [ASC status](docs/releases/v2.6/ASCStatus.md) distinguishes uploaded builds from the completed working tree.
+**Updated:** December 22, 2026. Open work is tracked in the Notion roadmap (the source of truth for plans) and [CHANGELOG.md](CHANGELOG.md) records each release; this file is a summary. The [v2.6 dossier](docs/releases/v2.6/README.md) contains the full change history, and [ASC status](docs/releases/v2.6/ASCStatus.md) distinguishes uploaded builds from the completed working tree.
 
 ## Now
 
-- iPhone, iPad and Mac: 3.2 is live on the App Store since December 2, 2026 (iOS build 59, macOS build 61).
-- 3.3 was released on December 22, 2026 (submitted December 19): iOS build 69, macOS build 74 (the Mac was pulled and resubmitted the same day with the prompt's Cancel button fixed), with new iPhone, iPad and Mac screenshots and OpenResponses Pro promoted on the product page.
+- iPhone, iPad and Mac: 3.3 is live on the App Store since December 22, 2026 (submitted December 19): iOS build 69, macOS build 74 (the Mac was pulled and resubmitted the same day with the prompt's Cancel button fixed), with new iPhone, iPad and Mac screenshots and OpenResponses Pro promoted on the product page.
 - Planned for 3.4 (Gunnar, 2026-12-19): Pro spend tracking over time with a budget warning, and Pro compare models side by side. Held in the backlog: conversation export, iCloud sync, multiple API keys.
-- On main for the next iPhone and iPad version, and already in Mac build 74: the sent-message and Details chip contrast fix (CHANGELOG, "Next version").
+- On main for the next iPhone and iPad version, and already in Mac build 74: the sent-message and Details chip contrast fix (CHANGELOG, 3.4).
 
 ## 3.3 (released December 22, 2026)
 
