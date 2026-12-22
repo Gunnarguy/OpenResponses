@@ -276,7 +276,6 @@ For details, refer to [SECURITY.md](SECURITY.md) and [PRIVACY.md](PRIVACY.md).
 | [Roadmap](ROADMAP.md) | Current status, planned work, and known gaps |
 | [App Store Notes](APP_STORE.md) | App Store metadata, review notes, and release checklist |
 | [Case Study](docs/CASE_STUDY.md) | Engineering retrospective and implementation notes |
-| [Contributing](CONTRIBUTING.md) | Local development setup and contribution guidelines |
 | [Release Notes (v2.8.0)](docs/ReleaseNotes_2.8.0.md) | Summary of changes, fixes, and updates in version 2.8.0 |
 | [Release Notes (v2.9.0)](docs/ReleaseNotes_2.9.0.md) | Summary of version 2.9.0 |
 | [Release Notes (v3.0.0)](docs/ReleaseNotes_3.0.0.md) | Summary of version 3.0.0 |
