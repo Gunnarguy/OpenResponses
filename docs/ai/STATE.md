@@ -1,7 +1,7 @@
 # Current State
 
 Updated: 2026-12-22 (3.3 live on iPhone, iPad and Mac; closeout committed locally)
-Branch/worktree: main in the repo root, three local `[ci skip]` commits ahead of origin (not pushed). Untracked `.codex/config.toml` is an earlier session's; leave it.
+Branch/worktree: main in the repo root, pushed. Untracked `.codex/config.toml` is an earlier session's; leave it.
 Last verified commit: 88400f6 (GitHub CI run 50524863060: Build & Test, Lint, Docs Check and Security Scan success, which includes the new `testTheModelSwitchPromptAlwaysOffersCancel`; Xcode Cloud run 74 SUCCEEDED; the Mac prompt seen with four buttons on the Debug build; codemap 28 slices, 0 errors, 0 warnings). iOS build 69 in review is from 0468ed7, Mac build 74 from 88400f6.
 
 
@@ -9,7 +9,7 @@ Last verified commit: 88400f6 (GitHub CI run 50524863060: Build & Test, Lint, Do
 
 - Gunnar reported both approved on 2026-12-22. `scripts/asc/release.py status` and `--mac`: version 3.3 `READY_FOR_SALE`, iOS build 69, Mac build 74. iTunes lookup: `currentVersionReleaseDate` 2026-12-22T09:42:57Z.
 - Closeout done locally: CHANGELOG dated, `docs/ReleaseNotes_3.3.0.md` written, README, ROADMAP, APP_STORE and ARCHITECTURE updated, `MARKETING_VERSION` moved to 3.4 (four lines), Notion rows marked App Store.
-- Not done: GitHub release v3.3 (needs the push and Gunnar's word); 3.4 is not created in App Store Connect; the websites still describe 3.2 or 3.3 in review (`site-release` skill).
+- Pushed on 2026-12-22 at Gunnar's word (origin/main = `ff92ba5`) and GitHub release v3.3 published, tagged at `88400f6`. Not done: 3.4 is not created in App Store Connect; the websites still describe 3.2 or 3.3 in review (`site-release` skill).
 - A Debug build of main was installed on Gunnar's iPhone 16 Pro Max on 2026-12-19; no result of his device checks is recorded.
 - 3.4 scope (Gunnar, 2026-12-19): Pro spend tracking with a budget warning, Pro compare models side by side, and the contrast fix on iPhone and iPad. Not started; plan it with him first.
 
@@ -86,4 +86,4 @@ Not in builds 69 and 70: the sent-message contrast fix (merged in 89bf5e7 after 
 
 ## Exact Next Action
 
-Push main at Gunnar's word (three `[ci skip]` commits: the 3.4 roadmap decision and the 3.3 closeout with the 3.4 version bump; no Xcode Cloud archive starts), then publish GitHub release v3.3 at his word. After that: create 3.4 in App Store Connect (his click), update the websites with the `site-release` skill, and plan 3.4 with him (Pro spend tracking, compare models, contrast fix on iPhone and iPad).
+Create 3.4 in App Store Connect (Gunnar's click), update the websites with the `site-release` skill at his word, and plan 3.4 with him before coding (Pro spend tracking, compare models, contrast fix on iPhone and iPad). Still open from 3.3: his device checks and one live `gpt-6.3-astra` request.
