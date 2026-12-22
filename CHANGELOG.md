@@ -2,13 +2,17 @@
 
 This changelog records implemented application behavior. Version 2.6 includes committed development after the last 2.5 source state and the September working-tree additions. Release dates below are documentation/verification dates, not inferred App Store publication dates.
 
-## Next version on iPhone and iPad — on main; already in Mac build 74
+## 3.4 — in development
+
+**Marketing version:** 3.4 in all four `MARKETING_VERSION` lines, moved on 2026-12-22 after 3.3 went live on both platforms. Planned (Gunnar, 2026-12-19): Pro spend tracking over time with a budget warning, and Pro compare models side by side. Not started.
+
+### On main for iPhone and iPad; already in Mac build 74
 
 - **Sent messages and the Details chip are easier to read.** Your own message bubble is a solid blue (`#0066D6`) with white text at 5.42:1; it was the accent colour at 80% (about `#3395FF`), 3.05:1, under the 4.5:1 minimum. The bubble's copy, share and more icons are white. The Details chip under the chat uses `Color.accessibleTint` (`#005FCC` light, `#66B2FF` dark) on a solid `Color.chipBackground`: 5.4:1 light and 7.6:1 dark, from 3.25:1. The bubble is one accessibility element with a Copy action, and the conversation list's plus button is labelled New Chat. Merged on 2026-12-19 after the 3.3 builds were submitted; Gunnar decided the same day that it ships in the next version. Xcode Cloud run 72: the sent-message audit passed in light and dark mode.
 
-## 3.3 — submitted December 19, 2026, Waiting for Review on iPhone and iPad (build 69) and Mac (build 74, resubmitted the same day)
+## 3.3 — released December 22, 2026 on iPhone and iPad (build 69) and Mac (build 74)
 
-**Marketing version:** 3.3 in all four `MARKETING_VERSION` lines, moved on 2026-12-09; 3.3 created in App Store Connect for iOS (`6b1ca6e8`) and macOS (`04a57441`) the same day.
+**Marketing version:** 3.3 in all four `MARKETING_VERSION` lines, moved on 2026-12-09; 3.3 created in App Store Connect for iOS (`6b1ca6e8`) and macOS (`04a57441`) the same day. Submitted 2026-12-19, live 2026-12-22 (both versions `READY_FOR_SALE` in App Store Connect; `currentVersionReleaseDate` 2026-12-22T09:42:57Z in the iTunes lookup). Release notes: [docs/ReleaseNotes_3.3.0.md](docs/ReleaseNotes_3.3.0.md).
 
 - **Mac: the retirement prompt has its Cancel button.** On the Mac the prompt was an alert with four buttons, and macOS drew three of them: Keep Using, Switch and Send and Switch Only, with no Cancel, although the text names it (seen in build 70 on 2026-12-19 while capturing Mac screenshots; iPhone and iPad showed all four). The Mac now shows the same title, message and choices in a sheet (`ModelSwitchSheet`), drawn from one list that always ends in Cancel (`ModelSwitchRequest.choices`); Escape is Cancel. Mac 3.3 was pulled from review for this and resubmitted with a new build.
 - **The retirement alert shows the right day.** OpenAI publishes a shutdown day as midnight UTC, and the alert formatted it in the device's time zone, so west of UTC it read a day early (January 13, 2027 for a January 14 shutdown, in Pacific time). The day is now read in UTC.

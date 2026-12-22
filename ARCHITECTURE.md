@@ -1,6 +1,6 @@
 # OpenResponses system architecture
 
-**Current source:** December 19, 2026, v3.3 submitted and Waiting for Review (iOS build 69, Mac build 74; the contrast fix is in Mac build 74 and ships on iPhone and iPad in the next version); 3.2 shipped on iPhone, iPad and Mac December 2 as builds 59 (iOS) and 61 (Mac); 3.1 shipped on iPhone and iPad November 23 as build 57 and on the Mac the same day as build 60; 3.0 shipped November 20 as build 56, and [CHANGELOG.md](CHANGELOG.md) records each release. The [2.6 technical change record](docs/releases/v2.6/TechnicalChanges.md) is the detailed service/contract reference; the [source inventory](docs/releases/v2.6/SourceInventory.md) identifies the 2.6 implementation snapshot.
+**Current source:** December 22, 2026, v3.4 in development; 3.3 shipped on iPhone, iPad and Mac December 22 as builds 69 (iOS) and 74 (Mac) (the contrast fix is in Mac build 74 and ships on iPhone and iPad in 3.4); 3.2 shipped on iPhone, iPad and Mac December 2 as builds 59 (iOS) and 61 (Mac); 3.1 shipped on iPhone and iPad November 23 as build 57 and on the Mac the same day as build 60; 3.0 shipped November 20 as build 56, and [CHANGELOG.md](CHANGELOG.md) records each release. The [2.6 technical change record](docs/releases/v2.6/TechnicalChanges.md) is the detailed service/contract reference; the [source inventory](docs/releases/v2.6/SourceInventory.md) identifies the 2.6 implementation snapshot.
 
 ## App ownership and execution
 

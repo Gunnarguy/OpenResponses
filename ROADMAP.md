@@ -5,11 +5,11 @@
 ## Now
 
 - iPhone, iPad and Mac: 3.2 is live on the App Store since December 2, 2026 (iOS build 59, macOS build 61).
-- 3.3 was submitted on December 19, 2026 and is Waiting for Review: iOS build 69, macOS build 74 (the Mac was pulled and resubmitted the same day with the prompt's Cancel button fixed), with new iPhone, iPad and Mac screenshots and OpenResponses Pro promoted on the product page.
+- 3.3 was released on December 22, 2026 (submitted December 19): iOS build 69, macOS build 74 (the Mac was pulled and resubmitted the same day with the prompt's Cancel button fixed), with new iPhone, iPad and Mac screenshots and OpenResponses Pro promoted on the product page.
 - Planned for 3.4 (Gunnar, 2026-12-19): Pro spend tracking over time with a budget warning, and Pro compare models side by side. Held in the backlog: conversation export, iCloud sync, multiple API keys.
 - On main for the next iPhone and iPad version, and already in Mac build 74: the sent-message and Details chip contrast fix (CHANGELOG, "Next version").
 
-## 3.3 (submitted December 19, 2026)
+## 3.3 (released December 22, 2026)
 
 - [x] GPT-6.3 Astra in the model list, with no pro mode or Ultrafast sent to it (CHANGELOG 3.3; OpenAI docs read 2026-12-19).
 - [x] Ask Before Switching Models: a retiring model stays until the user keeps it, switches or cancels; the send waits with the draft in the box (CHANGELOG 3.3; asked for by a user by email, 2026-12-03).
